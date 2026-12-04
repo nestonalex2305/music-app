@@ -119,7 +119,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 }
 
 export const liveApi = {
-  register: (body: { displayName: string; email: string; password: string }) =>
+  authConfig: () => request<{ inviteRequired: boolean }>('/api/auth/config'),
+  register: (body: { displayName: string; email: string; password: string; inviteCode?: string }) =>
     request<{ user: LiveUser }>('/api/auth/register', { method: 'POST', body }),
   login: (body: { email: string; password: string }) =>
     request<{ user: LiveUser }>('/api/auth/login', { method: 'POST', body }),

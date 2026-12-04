@@ -55,6 +55,12 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const [selected, setSelected] = useState<ProfileRef | null>(null);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [studioId, setStudioId] = useState('');
+  const [inviteRequired, setInviteRequired] = useState(false);
+
+  useEffect(() => {
+    // If this fails the server still enforces the code, and sign-up shows its error.
+    liveApi.authConfig().then((config) => setInviteRequired(config.inviteRequired)).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -159,7 +165,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
     void run(async () => {
       const result = authMode === 'register'
-        ? await liveApi.register({ displayName: data.displayName, email: data.email, password: data.password })
+        ? await liveApi.register({ displayName: data.displayName, email: data.email, password: data.password, inviteCode: data.inviteCode })
         : await liveApi.login({ email: data.email, password: data.password });
       go('home');
       setUser(result.user);
@@ -179,6 +185,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
             {authMode === 'register' && <label>Your name<input name="displayName" autoComplete="name" required maxLength={120} /></label>}
             <label>Email<input name="email" type="email" autoComplete="email" required maxLength={320} /></label>
             <label>Password<input name="password" type="password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} minLength={authMode === 'register' ? 12 : undefined} required />{authMode === 'register' && <small>Use at least 12 characters.</small>}</label>
+            {authMode === 'register' && inviteRequired && <label>Invite code<input name="inviteCode" required maxLength={100} autoComplete="off" /></label>}
             <button className="live-primary" disabled={busy}>{busy ? 'Please wait…' : authMode === 'register' ? 'Create account' : 'Sign in'}</button>
           </form>
           <button className="live-link" type="button" onClick={() => { setError(''); setAuthMode(authMode === 'register' ? 'login' : 'register'); }}>{authMode === 'register' ? 'Already have an account? Sign in' : 'New to Softwave? Create an account'}</button>

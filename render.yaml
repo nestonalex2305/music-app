@@ -1,0 +1,29 @@
+# Render Blueprint: one web service that serves the web app and the API.
+services:
+  - type: web
+    name: softwave
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm exec --workspace=server -- prisma generate && npm run build
+    startCommand: npm run start:render --workspace=server
+    healthCheckPath: /api/health
+    autoDeploy: false
+    domains:
+      - softwave.pulse-cares.com
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: BASE_PATH
+        value: /
+      - key: CLIENT_ORIGIN
+        value: https://softwave.pulse-cares.com
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      # Entered in the Render dashboard; never committed.
+      - key: DATABASE_URL
+        sync: false
+      - key: INVITE_CODE
+        sync: false

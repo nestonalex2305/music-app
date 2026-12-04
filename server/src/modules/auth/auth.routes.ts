@@ -1,5 +1,7 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
+import { env } from '../../config/env.js';
 import { asyncRoute, HttpError, objectBody, requiredText } from '../../lib/http.js';
 import { prisma } from '../../lib/prisma.js';
 import {
@@ -19,8 +21,20 @@ export const authRouter = Router();
 
 const dummyHash = `scrypt$softwave-login-dummy-salt$${Buffer.alloc(64).toString('base64url')}`;
 
+const digest = (value: string) => createHash('sha256').update(value).digest();
+
+authRouter.get('/config', (_request, response) => {
+  response.json({ inviteRequired: Boolean(env.inviteCode) });
+});
+
 authRouter.post('/register', authRateLimit, asyncRoute(async (request, response) => {
   const body = objectBody(request.body);
+  if (env.inviteCode) {
+    const supplied = typeof body.inviteCode === 'string' ? body.inviteCode.trim() : '';
+    if (!timingSafeEqual(digest(supplied), digest(env.inviteCode))) {
+      throw new HttpError(403, 'That invite code is not valid.');
+    }
+  }
   const displayName = requiredText(body, 'displayName', 'Name', 120);
   const email = requiredText(body, 'email', 'Email', 320).toLowerCase();
   const password = body.password;
