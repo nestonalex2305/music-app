@@ -16,6 +16,15 @@ type Product = { name: string; kind: string; price: number; stock: string };
 type EventItem = { name: string; city: string; date: string; capacity: number; sold: number; status: string };
 type Booking = { venue: string; date: string; status: string };
 type Project = { name: string; artist: string; status: string; split: string };
+type LedgerEntry = {
+  id: string;
+  source: string;
+  gross: number;
+  fee: number;
+  split: number;
+  net: number;
+  createdAt: string;
+};
 
 type DemoState = {
   followed: string[];
@@ -29,6 +38,8 @@ type DemoState = {
   bookings: Booking[];
   projects: Project[];
   payoutRequested: boolean;
+  ledgerEntries: LedgerEntry[];
+  journeyStep: number;
 };
 
 type ModalField = { name: string; label: string; placeholder?: string; type?: string; required?: boolean };
@@ -62,8 +73,8 @@ const navByPersona: Record<Persona, string[]> = {
 };
 
 const initialState: DemoState = {
-  followed: ['artist-aanya', 'artist-northstar'],
-  savedTracks: ['Paper Moons'],
+  followed: [],
+  savedTracks: [],
   subscription: '',
   cart: [],
   ticketClaims: [],
@@ -87,6 +98,8 @@ const initialState: DemoState = {
     { name: 'Monsoon Sessions', artist: 'Kaveri Collective', status: 'In progress', split: 'Not agreed' },
   ],
   payoutRequested: false,
+  ledgerEntries: [],
+  journeyStep: 0,
 };
 
 const artists = [
@@ -127,6 +140,8 @@ function readDemoState(): DemoState {
       events: Array.isArray(value.events) ? value.events : initialState.events,
       bookings: Array.isArray(value.bookings) ? value.bookings : initialState.bookings,
       projects: Array.isArray(value.projects) ? value.projects : initialState.projects,
+      ledgerEntries: Array.isArray(value.ledgerEntries) ? value.ledgerEntries : initialState.ledgerEntries,
+      journeyStep: Number.isInteger(value.journeyStep) ? Math.min(Math.max(value.journeyStep ?? 0, 0), 4) : 0,
     };
   } catch {
     return initialState;
@@ -232,8 +247,18 @@ export default function App() {
 
   const updateState = (updater: (current: DemoState) => DemoState) => setState((current) => updater(current));
 
+  const priceForCartItem = (item: string, products: Product[]) => {
+    const product = products.find((candidate) => item === candidate.name);
+    if (product) return product.price;
+    if (item === 'Membership: Supporter') return 4;
+    if (item === 'Membership: Insider') return 9;
+    if (item === 'Membership: Inner Circle') return 18;
+    if (item.startsWith('Ticket: ')) return 24;
+    return 0;
+  };
+
   const addToCart = (item: string) => {
-    updateState((current) => ({ ...current, cart: [...current.cart, item] }));
+    updateState((current) => ({ ...current, cart: current.cart.includes(item) ? current.cart : [...current.cart, item] }));
     setToast(`${item} added to your demo cart.`);
   };
 
@@ -242,15 +267,82 @@ export default function App() {
       setToast('Your cart is empty. Add a membership, ticket or item first.');
       return;
     }
-    const membership = state.cart.find((item) => item.startsWith('Membership: '));
-    const ticket = state.cart.find((item) => item.startsWith('Ticket: '));
+    const continuesJourney = state.journeyStep === 2 && state.cart.some((item) => item.startsWith('Membership: '));
+    const now = new Date().toISOString();
+    updateState((current) => {
+      const purchasedMembership = current.cart.find((item) => item.startsWith('Membership: '));
+      const purchasedTickets = current.cart.filter((item) => item.startsWith('Ticket: ')).map((item) => item.replace('Ticket: ', ''));
+      const purchasedItems = current.cart.map((item, index) => {
+        const gross = priceForCartItem(item, current.products);
+        const fee = Math.round(gross * 0.05 * 100) / 100;
+        const split = Math.round((gross - fee) * 0.1 * 100) / 100;
+        return {
+          id: `${Date.now()}-${index}`,
+          source: item.replace(/^(Membership|Ticket): /, ''),
+          gross,
+          fee,
+          split,
+          net: Math.round((gross - fee - split) * 100) / 100,
+          createdAt: now,
+        };
+      });
+      return {
+        ...current,
+        cart: [],
+        subscription: purchasedMembership ? purchasedMembership.replace('Membership: ', '') : current.subscription,
+        ticketClaims: [...new Set([...current.ticketClaims, ...purchasedTickets])],
+        events: current.events.map((event) => purchasedTickets.includes(event.name)
+          ? { ...event, sold: Math.min(event.capacity, event.sold + 1) }
+          : event),
+        ledgerEntries: [...purchasedItems, ...current.ledgerEntries],
+        journeyStep: current.journeyStep === 2 && purchasedMembership ? 3 : current.journeyStep,
+      };
+    });
+    setToast('Demo checkout complete. The order is now reflected in the artist ledger; no payment was collected.');
+    if (continuesJourney) navigate('Discover');
+  };
+
+  const startConnectedJourney = () => {
     updateState((current) => ({
       ...current,
-      cart: [],
-      subscription: membership ? membership.replace('Membership: ', '') : current.subscription,
-      ticketClaims: ticket ? [...new Set([...current.ticketClaims, ticket.replace('Ticket: ', '')])] : current.ticketClaims,
+      followed: current.followed.filter((id) => id !== 'artist-aanya'),
+      subscription: '',
+      cart: current.cart.filter((item) => !item.startsWith('Membership: ')),
+      journeyStep: 1,
+      releases: current.releases.some((release) => release.title === 'First Light')
+        ? current.releases
+        : [{ title: 'First Light', type: 'Single', streams: '0', status: 'Live · demo release' }, ...current.releases],
     }));
-    setToast('Demo checkout complete. No payment was collected.');
+    switchPersona('Fan');
+    navigate('Discover');
+    setToast('Aanya published “First Light”. Continue as a fan to follow and support her.');
+  };
+
+  const followAanya = () => {
+    updateState((current) => ({
+      ...current,
+      followed: current.followed.includes('artist-aanya') ? current.followed : [...current.followed, 'artist-aanya'],
+      journeyStep: current.journeyStep === 1 ? 2 : current.journeyStep,
+    }));
+    setToast('You followed Aanya. Your fan activity is reflected in the shared demo journey.');
+  };
+
+  const toggleAanyaFollow = () => {
+    if (!state.followed.includes('artist-aanya')) {
+      followAanya();
+      return;
+    }
+    updateState((current) => ({
+      ...current,
+      followed: current.followed.filter((id) => id !== 'artist-aanya'),
+      journeyStep: current.journeyStep === 2 ? 1 : current.journeyStep,
+    }));
+  };
+
+  const viewJourneyEarnings = () => {
+    switchPersona('Artist');
+    navigate('My Earnings');
+    updateState((current) => ({ ...current, journeyStep: 4 }));
   };
 
   const updateBooking = (index: number) => {
@@ -275,7 +367,7 @@ export default function App() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'prakash-music-audience-aggregates.csv';
+    anchor.download = 'softwave-audience-aggregates.csv';
     anchor.click();
     URL.revokeObjectURL(url);
     setToast('Downloaded an aggregate-only audience export. No individual fan data is included.');
@@ -363,22 +455,29 @@ export default function App() {
   });
 
   const cartTotal = useMemo(() => state.cart.reduce((total, item) => {
-    const product = state.products.find((candidate) => item === candidate.name);
-    if (product) return total + product.price;
-    if (item.startsWith('Ticket: ')) return total + 24;
-    if (item.startsWith('Membership: ')) return total + 9;
-    return total;
+    return total + priceForCartItem(item, state.products);
   }, 0), [state.cart, state.products]);
+  const demoNetEarnings = state.ledgerEntries.reduce((total, entry) => total + entry.net, 0);
+  const demoGrossEarnings = state.ledgerEntries.reduce((total, entry) => total + entry.gross, 0);
 
   const renderArtist = () => {
     if (page === 'AI Studio') return <MusicStudio />;
 
     if (page === 'Overview') return (
       <>
+        <Panel title="Walk through a connected artist → fan → earnings journey" eyebrow="LOCAL PROTOTYPE · GIT RELEASE V0.1">
+          <div className="journey-intro">
+            <div>
+              <strong>See one action travel across both sides of the platform.</strong>
+              <p>Publish a sample release, follow Aanya as a fan, choose a membership, then inspect the resulting ledger entry. All amounts and actions are simulated and stay in this browser.</p>
+            </div>
+            <Button onClick={startConnectedJourney}>Start guided demo</Button>
+          </div>
+        </Panel>
         <div className="metric-grid four">
           <Metric label="Monthly listeners" value="84.2K" change="+12.8% this month" />
-          <Metric label="Owned fans" value="6,840" change="+8.4% this month" />
-          <Metric label="Total earnings" value="$12,480" change="+18.2% vs last month" />
+          <Metric label="Owned fans" value={(6840 + Number(state.followed.includes('artist-aanya'))).toLocaleString()} change={state.followed.includes('artist-aanya') ? '+1 from this demo journey' : '+8.4% sample growth'} />
+          <Metric label="Total earnings" value={money(12480 + demoGrossEarnings)} change={demoGrossEarnings ? `Includes ${money(demoGrossEarnings)} in local demo orders` : '+18.2% vs last month'} />
           <Metric label="Income streams" value="5 of 6" note="One setup away from diversified income" />
         </div>
         <div className="content-grid two">
@@ -392,7 +491,7 @@ export default function App() {
                 <div className="income-row" key={label as string}><div><span>{label}</span><strong>{amount}</strong></div><i><b style={{ width: `${width}%` }} /></i></div>
               ))}
             </div>
-            <p className="panel-footnote">Source mix ranks real artist income honestly — streaming is not the earner.</p>
+            <p className="panel-footnote">Illustrative sample figures only. Checkout activity from this browser is reflected in the earnings ledger.</p>
           </Panel>
         </div>
         <Panel title="Your next best moves" eyebrow="ARTIST INTELLIGENCE">
@@ -420,7 +519,7 @@ export default function App() {
 
     if (page === 'My Audience') return (
       <>
-        <div className="metric-grid four"><Metric label="Followers" value="6,840" change="+8.4%" /><Metric label="Engaged listeners" value="4,260" change="62% of followers" /><Metric label="Superfans" value="760" change="11.1% of owned fans" /><Metric label="Likely to subscribe" value="148" note="Recommended next invite" /></div>
+        <div className="metric-grid four"><Metric label="Followers" value={(6840 + Number(state.followed.includes('artist-aanya'))).toLocaleString()} change={state.followed.includes('artist-aanya') ? '+1 from this demo journey' : '+8.4% sample growth'} /><Metric label="Engaged listeners" value="4,260" change="62% sample rate" /><Metric label="Superfans" value="760" change="11.1% of sample audience" /><Metric label="Likely to subscribe" value="148" note="Sample recommendation" /></div>
         <div className="content-grid two">
           <Panel title="Listener → superfan funnel" eyebrow="OWNED AUDIENCE">
             <div className="funnel"><div><span>Monthly listeners</span><strong>84.2K</strong><i style={{ width: '100%' }} /></div><div><span>Followers</span><strong>6.8K</strong><i style={{ width: '68%' }} /></div><div><span>Engaged</span><strong>4.2K</strong><i style={{ width: '48%' }} /></div><div><span>Subscribers</span><strong>760</strong><i style={{ width: '24%' }} /></div></div>
@@ -438,12 +537,14 @@ export default function App() {
 
     if (page === 'My Earnings') return (
       <>
-        <div className="metric-grid four"><Metric label="Available balance" value="$4,280.50" note="Across all income streams" /><Metric label="This month" value="$12,480.00" change="+18.2%" /><Metric label="Pending settlement" value="$1,320.00" note="Next payout · 30 Jun" /><Metric label="Ledger accuracy" value="100%" change="Reconciled to source events" /></div>
+        {state.journeyStep === 4 && <div className="journey-complete" role="status"><strong>Journey complete: fan activity → artist earnings.</strong><span>Your local demo checkout appears at the top of the ledger below. No payment was collected.</span></div>}
+        <div className="metric-grid four"><Metric label="Available balance" value={money(4280.5 + demoNetEarnings)} note="Sample balance + local demo orders" /><Metric label="This month" value={money(12480 + demoGrossEarnings)} change={demoGrossEarnings ? `Includes ${money(demoGrossEarnings)} local demo sales` : '+18.2% (sample)' } /><Metric label="Pending settlement" value="$1,320.00" note="Sample figure · not payable" /><Metric label="Ledger accuracy" value="100%" change="Illustrative demo data" /></div>
         <Panel title="Income by source" eyebrow="YOUR REVENUE ONLY">
           <div className="earnings-bars">{[['Tickets & live', 7920, 100], ['Subscriptions', 2640, 62], ['Merch', 1240, 40], ['Streaming', 680, 27]].map(([name, amount, width]) => <div className="earning-bar-row" key={name as string}><span>{name}</span><i><b style={{ width: `${width}%` }} /></i><strong>{money(amount as number)}</strong></div>)}</div>
         </Panel>
         <Panel title="Transparent ledger" eyebrow="FAN EVENT → GROSS → FEE → SPLIT → NET" action={<Button variant="secondary" onClick={() => setToast('Ledger statement downloaded for this demo period.')}>↓ Statement</Button>}>
           <div className="table-scroll"><table><thead><tr><th>Source event</th><th>Gross</th><th>Platform fee</th><th>Contributor split</th><th>Net to you</th><th>Reconciliation</th></tr></thead><tbody>
+            {state.ledgerEntries.map((entry) => <tr key={entry.id}><td><strong>{entry.source}</strong><small>Fan order · {new Date(entry.createdAt).toLocaleString()}</small></td><td>{money(entry.gross)}</td><td>{money(entry.fee)}</td><td>{money(entry.split)}</td><td><strong>{money(entry.net)}</strong></td><td><span className="status-chip violet">Local demo</span></td></tr>)}
             {[['Ticket sale · Chennai', '$120.00', '$6.00', '$11.40', '$102.60'], ['Inner Circle · June', '$9.00', '$0.90', '$0.81', '$7.29'], ['Vinyl bundle · #038', '$42.00', '$3.36', '$3.86', '$34.78'], ['Stream pool · May', '$0.84', '$0.08', '$0.08', '$0.68']].map(([source, gross, fee, split, net]) => <tr key={source}><td><strong>{source}</strong><small>Source event linked · immutable entry</small></td><td>{gross}</td><td>{fee}</td><td>{split}</td><td><strong>{net}</strong></td><td><span className="status-chip green">Reconciled</span></td></tr>)}
           </tbody></table></div>
           <div className="ledger-footer"><span>Split agreement v3 applied automatically</span><Button onClick={() => { updateState((current) => ({ ...current, payoutRequested: true })); setToast('Demo payout request recorded. No funds were transferred.'); }} disabled={state.payoutRequested}>{state.payoutRequested ? 'Payout requested' : 'Request payout'}</Button></div>
@@ -545,13 +646,21 @@ export default function App() {
     );
     if (page === 'My Artists') return (
       <Panel title="The artists in your orbit" eyebrow="YOUR LIBRARY">
-        <div className="artist-list">{artists.map((artist) => <div className="artist-row" key={artist.id}><span className="artist-avatar">{artist.image}</span><div><strong>{artist.name}</strong><small>{artist.genre} · {artist.country}</small></div><span className="artist-listen">Your listening <b>{artist.id === 'artist-aanya' ? '42%' : '18%'}</b></span><Button variant={state.followed.includes(artist.id) ? 'quiet' : 'secondary'} onClick={() => updateState((current) => ({ ...current, followed: current.followed.includes(artist.id) ? current.followed.filter((id) => id !== artist.id) : [...current.followed, artist.id] }))}>{state.followed.includes(artist.id) ? 'Following ✓' : '＋ Follow'}</Button></div>)}</div>
+        <div className="artist-list">{artists.map((artist) => <div className="artist-row" key={artist.id}><span className="artist-avatar">{artist.image}</span><div><strong>{artist.name}</strong><small>{artist.genre} · {artist.country}</small></div><span className="artist-listen">Your listening <b>{artist.id === 'artist-aanya' ? '42%' : '18%'}</b></span><Button variant={state.followed.includes(artist.id) ? 'quiet' : 'secondary'} onClick={() => artist.id === 'artist-aanya' ? toggleAanyaFollow() : updateState((current) => ({ ...current, followed: current.followed.includes(artist.id) ? current.followed.filter((id) => id !== artist.id) : [...current.followed, artist.id] }))}>{state.followed.includes(artist.id) ? 'Following ✓' : '＋ Follow'}</Button></div>)}</div>
       </Panel>
     );
     if (page === 'Discover') return (
       <>
+        {state.journeyStep >= 1 && state.journeyStep <= 3 && (
+          <div className="journey-guide">
+            <span className="journey-step">GUIDED DEMO · STEP {state.journeyStep === 1 ? '2' : state.journeyStep === 2 ? '3' : '4'} OF 4</span>
+            {state.journeyStep === 1 && <><strong>“First Light” is live. Follow Aanya to continue.</strong><p>This fan action updates the artist’s audience state in the same browser.</p><Button onClick={followAanya}>Follow Aanya and continue</Button></>}
+            {state.journeyStep === 2 && <><strong>You’re following Aanya. Now support her music.</strong><p>Choose an optional membership; the next step records a sample order in her ledger.</p><Button onClick={() => navigate('Subscription')}>Explore memberships</Button></>}
+            {state.journeyStep === 3 && <><strong>Your demo order is recorded.</strong><p>Switch back to the artist workspace to see how the order appears in earnings.</p><Button onClick={viewJourneyEarnings}>View artist earnings</Button></>}
+          </div>
+        )}
         <Panel title="A good next listen" eyebrow="MATCHED TO YOUR TASTE">
-          <div className="artist-grid">{artists.map((artist, index) => <article className="discover-card" key={artist.id}><div className={`discover-art tone-${index}`}><span>{artist.image}</span><button className="round-play" aria-label={`Play ${artist.name}`} onClick={() => setToast(`Playing a demo preview by ${artist.name}.`)}>▶</button></div><div className="discover-info"><div><strong>{artist.name}</strong><span>{artist.genre} · {artist.match} match</span></div><Button variant={state.followed.includes(artist.id) ? 'quiet' : 'secondary'} onClick={() => updateState((current) => ({ ...current, followed: current.followed.includes(artist.id) ? current.followed.filter((id) => id !== artist.id) : [...current.followed, artist.id] }))}>{state.followed.includes(artist.id) ? 'Following' : 'Follow'}</Button></div></article>)}</div>
+          <div className="artist-grid">{artists.map((artist, index) => <article className="discover-card" key={artist.id}><div className={`discover-art tone-${index}`}><span>{artist.image}</span><button className="round-play" aria-label={`Play ${artist.name}`} onClick={() => setToast(`Playing a demo preview by ${artist.name}.`)}>▶</button></div><div className="discover-info"><div><strong>{artist.name}</strong><span>{artist.genre} · {artist.match} match</span></div><Button variant={state.followed.includes(artist.id) ? 'quiet' : 'secondary'} onClick={() => artist.id === 'artist-aanya' ? toggleAanyaFollow() : updateState((current) => ({ ...current, followed: current.followed.includes(artist.id) ? current.followed.filter((id) => id !== artist.id) : [...current.followed, artist.id] }))}>{state.followed.includes(artist.id) ? 'Following' : 'Follow'}</Button></div></article>)}</div>
         </Panel>
         <Panel title="Trending in your genres" eyebrow="RISING RELEASES">
           <div className="table-scroll"><table><thead><tr><th>Release</th><th>Artist</th><th>Save rate</th><th /></tr></thead><tbody>{[['Paper Moons', 'Aanya Rao', '12.8%'], ['Monsoon Room', 'Kaveri Collective', '10.4%'], ['Small Hours', 'Northstar Echo', '9.1%']].map(([track, artist, rate]) => <tr key={track}><td><strong>{track}</strong></td><td>{artist}</td><td><span className="status-chip green">{rate}</span></td><td><button className="text-button" onClick={() => setToast(`Playing ${track} preview.`)}>▶ Play</button></td></tr>)}</tbody></table></div>
@@ -629,7 +738,7 @@ export default function App() {
 
   const renderSales = () => {
     if (page === 'Pipeline') return <><div className="metric-grid four"><Metric label="Qualified pipeline" value="$284K" change="+12% this month" /><Metric label="Artists in onboarding" value="18" note="Migration plans active" /><Metric label="First value reached" value="72%" change="First drop or booking" /><Metric label="At-risk accounts" value="4" note="Follow-up recommended" /></div><Panel title="Migration-led pipeline" eyebrow="CONSULTATIVE · CONSENT-BASED"><div className="table-scroll"><table><thead><tr><th>Prospect</th><th>Type</th><th>Opportunity</th><th>Stage</th><th>Next step</th></tr></thead><tbody>{[['Kaveri Collective', 'Artist', '$18K annual', 'Qualified', 'Schedule demo'], ['Blue Room Group', 'Venue', '$24K annual', 'Discovery', 'Share booking workflow'], ['Sonder Audio', 'Brand', '$8K campaign', 'Matched', 'Invite to brief']].map(([name, type, value, stage, next]) => <tr key={name}><td><strong>{name}</strong><small>Consent recorded · last contact 2d ago</small></td><td>{type}</td><td>{value}</td><td><span className="status-chip violet">{stage}</span></td><td><button className="text-button" onClick={() => setToast(`${next} added to the demo CRM activity.`)}>{next} ↗</button></td></tr>)}</tbody></table></div></Panel></>;
-    if (page === 'Qualify & Pitch') return <><Panel title="Artist value conversation" eyebrow="KEEP REACH · DIVERSIFY INCOME"><div className="content-grid two"><div className="value-compare"><span className="panel-eyebrow">FRAGMENTED STACK TODAY</span><strong>6–10 tools</strong><p>Separate distributor, fan club, store, ticketing, merch and analytics.</p><div className="tool-pills"><span>DSP</span><span>Membership</span><span>Store</span><span>Ticketing</span><span>Analytics</span></div></div><div className="value-compare highlighted"><span className="panel-eyebrow">PRAKASH MUSIC · ONE FAN GRAPH</span><strong>One relationship</strong><p>Keep external reach while memberships, merch, live and ledger work together.</p><div className="tool-pills"><span>Music</span><span>Fans</span><span>Wallet</span><span>Ledger</span></div></div></div><div className="notice-strip"><span>↗</span><div><strong>Never pitch an all-or-nothing switch.</strong><small>Explain fees clearly, respect prospect consent and show an incremental migration plan.</small></div><Button variant="secondary" onClick={() => navigate('Migration Plans')}>Build migration plan</Button></div></Panel></>;
+    if (page === 'Qualify & Pitch') return <><Panel title="Artist value conversation" eyebrow="KEEP REACH · DIVERSIFY INCOME"><div className="content-grid two"><div className="value-compare"><span className="panel-eyebrow">FRAGMENTED STACK TODAY</span><strong>6–10 tools</strong><p>Separate distributor, fan club, store, ticketing, merch and analytics.</p><div className="tool-pills"><span>DSP</span><span>Membership</span><span>Store</span><span>Ticketing</span><span>Analytics</span></div></div><div className="value-compare highlighted"><span className="panel-eyebrow">SOFTWAVE · ONE FAN GRAPH</span><strong>One relationship</strong><p>Keep external reach while memberships, merch, live and ledger work together.</p><div className="tool-pills"><span>Music</span><span>Fans</span><span>Wallet</span><span>Ledger</span></div></div></div><div className="notice-strip"><span>↗</span><div><strong>Never pitch an all-or-nothing switch.</strong><small>Explain fees clearly, respect prospect consent and show an incremental migration plan.</small></div><Button variant="secondary" onClick={() => navigate('Migration Plans')}>Build migration plan</Button></div></Panel></>;
     if (page === 'Migration Plans') return <Panel title="White-glove migration plan" eyebrow="FIRST SESSION TO FIRST VALUE"><div className="check-list">{[['Profile & verification', 'Scaffold artist EPK; verify identity'], ['Catalogue import', 'Map metadata, credits, rights & DSP links'], ['Fan graph seed', 'Import only consented contact and follow data'], ['Income activation', 'Configure tiers, store, live, booking and brand'], ['First activation', 'Schedule first direct drop or booking']].map(([title, detail], index) => <p key={title}><span className="check-pending">{String(index + 1).padStart(2, '0')}</span><span><strong>{title}</strong><small>{detail}</small></span><button className="text-button" onClick={() => setToast(`${title} marked complete in the demo plan.`)}>Mark done</button></p>)}</div></Panel>;
     if (page === 'Activation') return <><Panel title="Time to first value" eyebrow="ACTIVATION MILESTONES"><div className="plan-steps">{[['01', 'First release', 'Catalog imported and rights cleared'], ['02', 'First supporter', 'Fan invited to a paid membership tier'], ['03', 'First order', 'Merch or digital bundle checked out'], ['04', 'First booking', 'Venue request or show confirmed']].map(([num, name, detail]) => <div key={num}><span>{num}</span><strong>{name}</strong><p>{detail}</p><button className="text-button" onClick={() => setToast(`${name} milestone recorded in this demo.`)}>Record milestone</button></div>)}</div></Panel><Panel title="Expansion & retention signals" eyebrow="HEALTH SCORE"><div className="recommendations"><div className="recommendation"><span className="rec-icon amber">!</span><div><strong>Four artists have no upcoming release</strong><p>Offer a catalog planning review before churn risk rises.</p></div><Button variant="secondary" onClick={() => setToast('Follow-up task added to the demo CRM.')}>Create follow-up</Button></div></div></Panel></>;
     return <EmptyState title="Sales & business development" description="Grow the platform through respectful, migration-led onboarding and activation." />;
@@ -670,8 +779,8 @@ export default function App() {
   return (
     <div className="platform-shell">
       <aside className="sidebar">
-        <a className="platform-brand" href="#" onClick={(event) => { event.preventDefault(); switchPersona('Artist'); }} aria-label="Prakash Music home">
-          <span className="platform-brand-mark"><i /><i /><i /></span><span>Prakash Music</span>
+        <a className="platform-brand" href="#" onClick={(event) => { event.preventDefault(); switchPersona('Artist'); }} aria-label="Softwave home">
+          <span className="platform-brand-mark"><i /><i /><i /></span><span>Softwave</span>
         </a>
         <div className="workspace-label">WORKSPACE</div>
         <label className="persona-select-label" htmlFor="persona-switcher">View as</label>
@@ -696,7 +805,7 @@ export default function App() {
         <header className="platform-topbar">
           <div className="breadcrumb"><span>{pageEyebrows[persona]}</span><b>/</b><strong>{page}</strong></div>
           <div className="topbar-right">
-            <span className="demo-badge"><i /> DEMO DATA</span>
+            <span className="demo-badge" title="Simulated data stored in this browser"><i /> LOCAL DEMO</span>
             {state.cart.length > 0 && <button className="cart-button" onClick={() => setToast(`Demo cart: ${state.cart.length} item(s) · ${money(cartTotal)}.`)} aria-label={`Cart with ${state.cart.length} items`}>Cart <b>{state.cart.length}</b></button>}
             <button className="topbar-help" onClick={() => setToast('Demo data is stored in this browser only. Payments and identity checks are simulated.')}>ⓘ How this demo works</button>
           </div>
@@ -707,7 +816,7 @@ export default function App() {
             {persona === 'Artist' && page === 'Overview' && <Button variant="secondary" onClick={() => navigate('AI Studio')}>✦ Open AI Studio</Button>}
           </div>
           {getRender()}
-          <footer className="platform-footer"><span>PRAKASH MUSIC · ARTIST-FIRST MUSIC & LIVE</span><span>Prototype only · No real payments, identity verification or rights checks</span></footer>
+          <footer className="platform-footer"><span>SOFTWAVE · LOCAL PREVIEW OF GIT RELEASE V0.1</span><span>Sample data only · saved in this browser · no real payments, identity verification or rights checks</span></footer>
         </main>
       </div>
 
@@ -717,7 +826,7 @@ export default function App() {
         <div className="platform-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}>
           <form className="platform-modal" onSubmit={saveModal}>
             <button className="platform-modal-close" type="button" onClick={() => setModal(null)} aria-label="Close dialog">×</button>
-            <span className="page-eyebrow">PRAKASH MUSIC WORKSPACE</span><h2>{modal.title}</h2><p>{modal.description}</p>
+            <span className="page-eyebrow">SOFTWAVE WORKSPACE</span><h2>{modal.title}</h2><p>{modal.description}</p>
             {modal.fields.map((field) => <label className="form-field" key={field.name}>{field.label}<input required={field.required ?? false} name={field.name} type={field.type || 'text'} placeholder={field.placeholder} value={formValues[field.name] || ''} onChange={(event) => setFormValues((current) => ({ ...current, [field.name]: event.target.value }))} /></label>)}
             <div className="modal-actions"><Button variant="quiet" onClick={() => setModal(null)}>Cancel</Button><button className="action-button primary" type="submit">Save demo draft</button></div>
           </form>

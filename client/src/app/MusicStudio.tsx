@@ -32,6 +32,7 @@ export default function App() {
   });
   const [showShare, setShowShare] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const audioRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
   const nodesRef = useRef<AudioScheduledSourceNode[]>([]);
@@ -61,7 +62,7 @@ export default function App() {
     const duration = 18;
     const now = context.currentTime + 0.05;
     const master = context.createGain();
-    master.gain.value = 0.18;
+    master.gain.value = 0.18 * intensity / 100;
     master.connect(context.destination);
 
     const scheduleOsc = (frequency: number, start: number, length: number, gainValue: number, type: OscillatorType) => {
@@ -88,7 +89,8 @@ export default function App() {
       }
       if (enabledStems.bass) {
         const root = 110 * (step % 8 < 4 ? 1 : 1.1892);
-        scheduleOsc(root, start, beatSeconds * 0.7, 0.11, 'triangle');
+        const bassWaveform: OscillatorType = style === 'House' ? 'sawtooth' : style === 'Ambient' ? 'sine' : 'triangle';
+        scheduleOsc(root, start, beatSeconds * 0.7, 0.11, bassWaveform);
       }
       if (enabledStems.chords && step % 2 === 0) {
         const root = step % 8 < 4 ? 220 : 246.94;
@@ -132,10 +134,12 @@ export default function App() {
   };
 
   const copyShareLink = async () => {
+    setCopyError(false);
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(`${prompt}\nStyle: ${style}\nTempo: ${tempo} BPM\nIntensity: ${intensity}%`);
     } catch {
-      /* clipboard access can be unavailable in some browsers */
+      setCopyError(true);
+      return;
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
@@ -148,6 +152,7 @@ export default function App() {
           <p className="eyebrow">AI MUSIC STUDIO</p>
           <h1>Turn a thought into a track.</h1>
           <p>Describe the feeling, and shape it with the controls below.</p>
+          <p className="studio-demo-note">Prototype preview: generation is simulated and playback is a synthesized tone demo, not an AI-generated track.</p>
         </section>
 
         <section className="creator-card" aria-label="Music generator">
@@ -181,6 +186,7 @@ export default function App() {
                     type="button"
                     className={style === item ? 'selected' : ''}
                     onClick={() => setStyle(item)}
+                    aria-pressed={style === item}
                   >{item}</button>
                 ))}
               </div>
@@ -188,17 +194,17 @@ export default function App() {
 
             <div className="range-control">
               <div className="range-heading"><span>Tempo</span><strong>{tempo} BPM</strong></div>
-              <input type="range" min="60" max="140" value={tempo} onChange={(event) => setTempo(Number(event.target.value))} />
+              <input type="range" min="60" max="140" value={tempo} aria-label="Tempo in beats per minute" onChange={(event) => setTempo(Number(event.target.value))} />
             </div>
 
             <div className="range-control">
               <div className="range-heading"><span>Intensity</span><strong>{intensity}%</strong></div>
-              <input type="range" min="0" max="100" value={intensity} onChange={(event) => setIntensity(Number(event.target.value))} />
+              <input type="range" min="0" max="100" value={intensity} aria-label="Intensity percentage" onChange={(event) => setIntensity(Number(event.target.value))} />
             </div>
           </div>
 
           <button className="generate-button" type="button" onClick={generate} disabled={generating || !prompt.trim()}>
-            {generating ? <><span className="spinner" /> Generating...</> : <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></svg> Generate music</>}
+            {generating ? <><span className="spinner" /> Preparing preview...</> : <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></svg> Create synth preview</>}
           </button>
         </section>
 
@@ -206,7 +212,7 @@ export default function App() {
           <section className="result-card" aria-live="polite">
             <div className="track-heading">
               <div>
-                <span className="track-kicker">YOUR CREATION</span>
+                <span className="track-kicker">SYNTHESIZED DEMO · NOT A GENERATED TRACK</span>
                 <h2>{prompt.split(',')[0] || 'Untitled loop'}</h2>
               </div>
               <span className="track-meta">{style} · {tempo} BPM · 0:18</span>
@@ -252,16 +258,16 @@ export default function App() {
                 Share
               </button>
               <button type="button" className="download-button" onClick={() => {
-                const blob = new Blob([`Prakash Music prototype track\nStyle: ${style}\nTempo: ${tempo} BPM\nPrompt: ${prompt}`], { type: 'text/plain' });
+                const blob = new Blob([`Softwave prompt brief\nThis is a text brief, not an audio export.\nStyle: ${style}\nTempo: ${tempo} BPM\nIntensity: ${intensity}%\nPrompt: ${prompt}`], { type: 'text/plain' });
                 const url = URL.createObjectURL(blob);
                 const anchor = document.createElement('a');
                 anchor.href = url;
-                anchor.download = 'prakash-music-track.txt';
+                anchor.download = 'softwave-prompt-brief.txt';
                 anchor.click();
-                URL.revokeObjectURL(url);
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
               }}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" /></svg>
-                Download
+                Download prompt brief
               </button>
             </div>
           </section>
@@ -272,12 +278,13 @@ export default function App() {
         <div className="modal-backdrop" role="presentation" onMouseDown={() => setShowShare(false)}>
           <div className="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-title" onMouseDown={(event) => event.stopPropagation()}>
             <button className="modal-close" type="button" onClick={() => setShowShare(false)} aria-label="Close">×</button>
-            <h2 id="share-title">Share your track</h2>
-            <p>Anyone with this link can listen to your creation.</p>
+            <h2 id="share-title">Share your prompt</h2>
+            <p>This prototype does not host generated audio. Copy the text prompt and settings to share your idea.</p>
             <div className="share-field">
-              <span>{window.location.origin}/track/dreamy-night-70</span>
-              <button type="button" onClick={copyShareLink}>{copied ? 'Copied!' : 'Copy'}</button>
+              <span>{prompt} · {style} · {tempo} BPM · {intensity}% intensity</span>
+              <button type="button" onClick={copyShareLink}>{copied ? 'Copied!' : 'Copy prompt'}</button>
             </div>
+            {copyError && <p role="status">Clipboard access is unavailable; select and copy the prompt text.</p>}
           </div>
         </div>
       )}

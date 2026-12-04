@@ -129,11 +129,12 @@ button { cursor: pointer; }
   letter-spacing: -2.2px;
   font-weight: 760;
 }
-.hero-copy > p:last-child {
+.hero-copy > p:not(.eyebrow) {
   margin: 12px 0 0;
   color: #9696a2;
   font-size: 15px;
 }
+.hero-copy .studio-demo-note { color: #c4ac7d; font-size: 11px; line-height: 1.5; }
 
 .creator-card, .result-card {
   border: 1px solid rgba(255,255,255,.075);

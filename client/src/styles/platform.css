@@ -260,6 +260,14 @@
 .notice-strip > div { flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .notice-strip strong { color: #c9dcd2; font-size: 9px; }
 .notice-strip small { color: #7f9286; font-size: 8px; line-height: 1.45; }
+.journey-intro { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.journey-intro > div { max-width: 700px; }
+.journey-intro strong, .journey-guide > strong, .journey-complete strong { color: #e4dff0; font-size: 11px; }
+.journey-intro p, .journey-guide p { margin: 6px 0 0; color: #96939f; font-size: 9px; line-height: 1.65; }
+.journey-guide, .journey-complete { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 12px; border: 1px solid rgba(157,133,204,.24); border-radius: 10px; padding: 14px; background: linear-gradient(110deg,rgba(132,105,182,.12),rgba(112,203,161,.04)); }
+.journey-step { color: #bd9dea; font-size: 8px; font-weight: 850; letter-spacing: 1px; }
+.journey-complete { margin-bottom: 14px; border-color: rgba(112,203,161,.22); }
+.journey-complete span { color: #96939f; font-size: 9px; line-height: 1.5; }
 
 .table-scroll { width: 100%; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -563,6 +571,9 @@ td small { display: block; margin-top: 4px; color: #777782; font-size: 8px; }
   .artist-listen { margin-left: 48px; }
   .recommendation { flex-wrap: wrap; }
   .recommendation .action-button { margin-left: 41px; }
+  .journey-intro { align-items: flex-start; flex-direction: column; }
+  .journey-intro .action-button { width: 100%; }
+  .journey-guide .action-button { width: 100%; }
   .ticket-side { align-items: flex-start; }
   .fan-event { flex-wrap: wrap; }
   .ticket-tier-list > div { grid-template-columns: 1fr auto; }

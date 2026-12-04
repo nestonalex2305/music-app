@@ -1,4 +1,4 @@
-# Prakash Music prototype
+# Softwave prototype
 
 An interactive, browser-based prototype of the artist-first music and live
 experience platform described in the project BRD, TDD, user journey playbook,
@@ -27,6 +27,14 @@ the original music-generation concept.
 
 Actions and demo records are saved to this browser's local storage. Use the
 browser's site-data controls to clear the demo and restore its sample state.
+The guided demo connects an artist release, a fan follow and membership checkout
+to a local earnings-ledger entry. Checkout is simulated; no money moves.
+
+## Release baseline
+
+Git release `v0.1` is the published prototype baseline. The guided journey,
+ledger wiring, Softwave rebrand and AI Studio wording refinements are the
+follow-up release changes.
 
 ## Prototype limitations
 
@@ -37,6 +45,8 @@ fingerprinting, licenses, e-signatures, fulfillment, notifications, analytics
 pipelines, and production music generation are not connected. Do not enter real
 payment details or personal data. Production access controls and financial
 invariants must be enforced by server-side services before launch.
+The AI Studio's playback is a synthesized tone demo, not generated music; its
+download is a text prompt brief rather than an audio file.
 
 The static client can be built with:
 
