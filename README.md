@@ -1,58 +1,92 @@
-# Softwave prototype
+# Softwave
 
-An interactive, browser-based prototype of the artist-first music and live
-experience platform described in the project BRD, TDD, user journey playbook,
-and Wavelength persona dashboard reference.
+Softwave has two experiences: an account-backed artist, fan, and orchestra
+workspace, plus the original interactive local prototype.
 
-## Run locally
+## Run the account-backed app
 
+1. Install dependencies:
 ```powershell
 npm install
+```
+
+2. Create a PostgreSQL database and copy `server\.env.example` to
+   `server\.env`. Set `DATABASE_URL` to that development database. The Prisma
+   datasource manages only the `music` schema.
+
+3. Apply the checked-in migration to that development database, then generate
+   the Prisma client:
+```powershell
+npm exec --workspace=server -- prisma migrate deploy --schema prisma/schema.prisma
+npm exec --workspace=server -- prisma generate --schema prisma/schema.prisma
+```
+
+4. Start the API and client in separate terminals:
+```powershell
+npm run dev:server
 npm run dev:client
 ```
 
-Open the URL printed by Vite (normally `http://localhost:5173`). The Node API
-skeleton can also be started with `npm run dev:server`; it currently exposes
-`http://localhost:4000/api/health`.
+Open the Vite URL (normally `http://localhost:5173`). The API listens on
+`http://localhost:4000`; set `CLIENT_ORIGIN` in `server\.env` if the client
+uses a different origin. The migration has been generated and validated but
+has not been applied to any database from this workspace.
 
-## Prototype surfaces
+## Three experiences
 
-Use the **View as** switcher to explore the Artist, Fan, Music Director, Event
-Organiser, Venue, Brand, Sales / BD, and Admin workspaces. The demo covers the
-artist dashboard, aggregate audience insights, catalog and rights checklist,
-contributor splits, transparent earnings ledger, membership tiers, store and
-unified demo cart, presale ticketing, venue booking lifecycle, campaign briefs,
-sales onboarding, and role-oriented analytics. The optional AI Studio preserves
-the original music-generation concept.
+The account-backed app opens on a home screen with Artists (studio, enquiries,
+profiles and content), Events (find, compare and book) and Fans (discover and
+library). Profiles accept a tagline and pasted HTTPS photo links. Test data may
+use local pictures in `client/public/samples/`, which Git ignores; some are
+Creative Commons and need the credits listed in that folder.
 
-Actions and demo records are saved to this browser's local storage. Use the
-browser's site-data controls to clear the demo and restore its sample state.
-The guided demo connects an artist release, a fan follow and membership checkout
-to a local earnings-ledger entry. Checkout is simulated; no money moves.
+## Working account-backed features
 
-## Release baseline
+- Register and sign in with persistent server-side sessions.
+- Create, edit, publish, and unpublish individual artist and orchestra profiles.
+- Discover and search published profiles; follow artists or orchestras.
+- Add live-performance metadata and hosted HTTPS video references, and manage
+  their publication state.
+- Create artist releases and track metadata, publish or unpublish releases, and
+  save published tracks to a fan library.
+- Shortlist up to five orchestras for comparison.
+- Send family-event enquiries, submit quote revisions, accept a quote, and
+  confirm the date as an orchestra manager. Enquiries do not reserve a date;
+  final confirmation creates the date lock.
+- Ask for and reply with more enquiry details, request quote changes, cancel a
+  booking with a reason (releasing the date), and mark an event completed.
+- Mark orchestra dates unavailable and remove those blocks.
 
-Git release `v0.1` is the published prototype baseline. The guided journey,
-ledger wiring, Softwave rebrand and AI Studio wording refinements are the
-follow-up release changes.
+The database schema and generated SQL migration are under `server\prisma`.
+No migration has been applied; configure and verify a development database
+before running the migration commands.
 
-## Prototype limitations
+## Local prototype
 
-This is a UI and journey prototype, not a production marketplace. It uses
-sample data and browser-local state. Payment collection, payouts, escrow,
-identity/KYC, user authentication, real authorization, catalog uploads,
-fingerprinting, licenses, e-signatures, fulfillment, notifications, analytics
-pipelines, and production music generation are not connected. Do not enter real
-payment details or personal data. Production access controls and financial
-invariants must be enforced by server-side services before launch.
-The AI Studio's playback is a synthesized tone demo, not generated music; its
-download is a text prompt brief rather than an audio file.
+The existing **Demo** button opens the broader localStorage-backed prototype.
+Its Artist, Fan, Music Director, Event Organiser, Venue, Brand, Sales / BD, and
+Admin workspaces include dashboard concepts, sample catalog and rights
+checklists, earnings and membership examples, a simulated store/cart and
+ticketing, venue-booking concepts, campaign briefs, onboarding, analytics,
+and the optional AI Studio. Demo actions stay in browser storage and do not
+affect the account-backed database.
 
-The static client can be built with:
+## Boundaries
+
+- Direct file/video/audio uploads are not enabled. Performance samples can
+  reference an existing HTTPS URL; no object-storage provider has been chosen.
+- Payments, payouts, email verification, password recovery, email notifications,
+  identity verification, and production music streaming are not implemented.
+- The account-backed product is a development slice, not a production
+  marketplace; use test data and a development database only.
+- The prototype AI Studio plays a synthesized tone and exports a text prompt,
+  not generated music.
+
+## Build
 
 ```powershell
-npm run build -w client
+npm run build
 ```
 
-The repository's GitHub Pages workflow deploys the client build on pushes to
-`main`.
+The repository's GitHub Pages workflow still deploys only the static client
+prototype; it does not deploy the API or database.

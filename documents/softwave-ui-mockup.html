@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Softwave · UI Mockup</title>
+<link rel="icon" type="image/png" href="mockup-assets/favicon.png">
+<style>
+:root{--bg:#080d20;--card:#151d32;--card2:#1b2740;--line:rgba(167,178,200,.18);--text:#fff;--muted:#a7b2c8;--teal:#10dcc5;--cyan:#12b8e9;--grad:linear-gradient(130deg,var(--teal),var(--cyan))}
+*{box-sizing:border-box}
+body{margin:0;background:#040713;color:var(--text);font:15px/1.55 Inter,system-ui,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:8px 16px;font-size:12px;color:#f0c477;border-bottom:1px solid var(--line)}
+.tools button{background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--muted)}
+.tools button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+#app{container-type:inline-size;margin:0 auto;background:var(--bg);min-height:100vh;max-width:100%}
+#app.phone{width:390px;border-inline:1px solid var(--line)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;background:none;border:0;padding:0}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:none;border:0;border-radius:8px;padding:7px 13px;color:var(--muted)}
+nav button.on{background:rgba(16,220,197,.12);color:var(--teal)}
+.who{margin-left:auto;color:var(--muted);font-size:13px}
+main{padding:0 24px 110px;max-width:1160px;margin:0 auto}
+h1{font-size:clamp(30px,6cqw,52px);line-height:1.08;letter-spacing:-1.5px;margin:0 0 12px}
+h2{font-size:21px;margin:34px 0 14px}
+h3{margin:0;font-size:17px}
+p{margin:6px 0;color:var(--muted)}
+.hero{padding:48px 0 24px;max-width:720px}
+.btn{border:1px solid var(--line);background:transparent;border-radius:99px;padding:9px 18px}
+.btn.primary{background:var(--grad);border:0;color:#051321;font-weight:700}
+.btn[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pad{padding:18px}
+.art{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 30%;background:var(--card2)}
+.collage { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; aspect-ratio: 16/10; overflow: hidden; }
+.collage > * { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.collage > :first-child { grid-row: span 2; }
+.collage .art{aspect-ratio:auto}
+.mark{width:42px;height:42px;border-radius:50%}
+.brand b{color:var(--teal)}
+.round{width:min(150px,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto 12px}
+.round .art{height:100%;aspect-ratio:1}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;background:rgba(18,184,233,.14);color:#8adcf7}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;color:var(--muted)}
+.chip.on{border-color:var(--teal);color:var(--teal)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:10px 16px}
+.search{flex:1;min-width:200px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.person{background:none;border:0;border-radius:16px;padding:16px 8px;text-align:center}
+.person:hover{background:var(--card)}
+.person small,.muted{color:var(--muted);font-size:13px;display:block}
+.price{color:var(--teal);font-weight:750;margin:8px 0}
+#compare:not(:has(table)){position:sticky;bottom:12px}
+.bar{margin-top:18px;background:var(--card2);border:1px solid var(--teal);border-radius:16px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:11px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.cover{position:relative;border-radius:0 0 22px 22px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end}
+.cover>.art{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+.cover>div{position:relative;width:100%;padding:60px 26px 24px;background:linear-gradient(transparent,rgba(8,13,32,.94))}
+.cover p{color:#dbe4f5}
+.video{aspect-ratio:16/9;display:grid;place-items:center;position:relative;background:#050918}
+.video .art{position:absolute;inset:0;height:100%;aspect-ratio:auto;opacity:.55}
+.play{position:relative;width:62px;height:62px;border-radius:50%;border:0;background:var(--grad);color:#051321;font-size:22px}
+.track{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.stat{font-size:26px;font-weight:800}
+.credits{padding:14px 24px 30px;font-size:12px;color:var(--muted)}
+.credits a{color:var(--teal)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;color:#081021;border-radius:99px;padding:9px 18px;font-size:13px;max-width:92vw}
+@container (max-width:760px){
+  .grid,.two{grid-template-columns:1fr}
+  header,main{padding-inline:16px}
+  .who{display:none}
+  nav{width:100%}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cover{min-height:420px}
+}
+</style>
+</head>
+<body>
+<div class="tools">
+  <span>Design mockup for approval · sample names and stock photos · nothing is saved or sent</span>
+  <span><button id="desk" aria-pressed="true">Desktop</button> <button id="mob" aria-pressed="false">Phone</button></span>
+</div>
+<div id="app">
+  <header></header>
+  <main></main>
+</div>
+<details class="credits"><summary>Photo credits</summary><p>Resized and cropped. People shown have no connection to Softwave or the sample names. Other photos are public domain.</p><ul>
+<li><a href="https://www.flickr.com/photos/61732052@N02/18230082861">I don&#39;t know about you, but I&#39;m feeling 22!</a> by 2 million+ views. Humbled and thanks!, CC BY</li>
+<li><a href="https://www.flickr.com/photos/98896251@N00/363170930">Old Man with Tabla</a> by Shayan (USA), CC BY</li>
+<li><a href="https://www.flickr.com/photos/61732052@N02/9240140598">Just to see u smile...</a> by 2 million+ views. Humbled and thanks!, CC BY</li>
+<li><a href="https://www.flickr.com/photos/59779290@N03/6002153967">Mridangam player</a> by f.xavier.serra, CC BY-SA</li>
+<li><a href="https://www.flickr.com/photos/50863590@N00/190808204">Nadaswaram</a> by Kamala L, CC BY-SA</li>
+<li><a href="https://www.flickr.com/photos/23531860@N00/1499862486">Tabla bols</a> by souravdas, CC BY</li>
+<li><a href="https://www.flickr.com/photos/59779290@N03/20770075541">nadaswaram &amp; thavil</a> by f.xavier.serra, CC BY-SA</li>
+<li><a href="https://www.flickr.com/photos/50863590@N00/102068576">Nadaswaram Concert</a> by Kamala L, CC BY-SA</li>
+</ul></details>
+<output class="toast" hidden></output>
+
+<script>
+const logo='<img class="mark" src="mockup-assets/logo-mark.png" alt=""><span>Soft<b>wave</b></span>';
+// Stock photos; credits are in mockup-assets/CREDITS.md.
+const files={video:'video.webp'};
+const photo=(name,position)=>`<img class="art" src="mockup-assets/${files[name]||name+'.jpg'}" alt=""${position?` style="object-position:${position}"`:''}>`;
+const face=a=>photo('artist-'+(artists.indexOf(a)+1),a.position);
+
+const orchestras=[
+ {id:1,name:'River Note Ensemble',city:'Madurai',genres:['Folk','Cinema songs'],size:12,price:80000,followers:420,lang:'Tamil',travel:'Tamil Nadu'},
+ {id:2,name:'Evening Raga Collective',city:'Chennai',genres:['Melody','Devotional'],size:6,price:35000,followers:310,lang:'Tamil, Telugu',travel:'Chennai region'},
+ {id:3,name:'Hill Town Rhythm',city:'Coimbatore',genres:['Cinema songs','Melody'],size:10,price:65000,followers:275,lang:'Tamil, Malayalam',travel:'Tamil Nadu, Kerala'},
+ {id:4,name:'Delta Folk Troupe',city:'Trichy',genres:['Folk'],size:8,price:48000,followers:190,lang:'Tamil',travel:'Central Tamil Nadu'},
+ {id:5,name:'Blue Hour Band',city:'Chennai',genres:['Melody','Cinema songs'],size:7,price:55000,followers:150,lang:'Tamil, Hindi',travel:'South India'},
+ {id:6,name:'Temple Bell Group',city:'Madurai',genres:['Devotional'],size:5,price:28000,followers:95,lang:'Tamil',travel:'Madurai district'}
+];
+const artists=[
+ {name:'Mira Sundar',genre:'Melody',city:'Chennai',followers:860},
+ {name:'Arul Vel',genre:'Folk',city:'Madurai',followers:640},
+ {name:'Nila Joseph',genre:'Cinema songs',city:'Kochi',followers:515},
+ {name:'Kavin Raj',genre:'Folk',city:'Trichy',followers:330,position:'center 38%'},
+ {name:'Sana Iqbal',genre:'Devotional',city:'Vellore',followers:240}
+];
+const state={view:'home',kind:'orchestras',genre:'All',q:'',sort:'followers',compare:new Set(),comparing:false,following:false,saved:new Set(),artist:0};
+const money=n=>'₹'+n.toLocaleString('en-IN');
+const nav={home:[],artists:[['studio','My studio'],['portfolio','Public page']],events:[['discover','Find performers'],['bookings','My bookings']],fans:[['discover','Discover'],['portfolio','Artist page'],['library','Library']]};
+let area='home';
+
+function card(o){
+  return `<article class="card">${photo('orch-'+o.id)}<div class="pad"><h3>${o.name}</h3><span class="muted">${o.city} · ${o.size} members · ${o.lang}</span><div class="row" style="margin-top:9px">${o.genres.map(g=>`<span class="tag">${g}</span>`).join('')}</div><div class="price">From ${money(o.price)}</div><div class="row"><button class="btn primary" data-toast="Would open ${o.name}'s page with packages and an enquiry form">View &amp; enquire</button><button class="btn" data-compare="${o.id}" aria-pressed="${state.compare.has(o.id)}">${state.compare.has(o.id)?'Added ✓':'Compare'}</button></div></div></article>`;
+}
+
+function results(){
+  const q=state.q.toLowerCase(), isArtist=state.kind==='artists';
+  let list=(isArtist?artists:orchestras).filter(x=>(state.genre==='All'||(x.genres||[x.genre]).includes(state.genre))&&(x.name+' '+x.city).toLowerCase().includes(q));
+  list=[...list].sort((a,b)=>state.sort==='price'&&!isArtist?a.price-b.price:b.followers-a.followers);
+  if(!list.length) return '<p>No sample performers match. Try another genre or city.</p>';
+  return isArtist
+    ? `<div class="people">${list.map(a=>`<button class="person" data-artist="${artists.indexOf(a)}"><div class="round">${face(a)}</div><strong>${a.name}</strong><small>${a.genre} · ${a.city}</small><small>${a.followers} followers</small></button>`).join('')}</div>`
+    : `<div class="grid">${list.map(card).join('')}</div>`;
+}
+
+function compareBar(){
+  const n=state.compare.size;
+  if(!n||state.kind!=='orchestras') return '';
+  const picked=orchestras.filter(o=>state.compare.has(o.id));
+  const rows=[['Starting price',o=>money(o.price)],['Members',o=>o.size],['City',o=>o.city],['Travels',o=>o.travel],['Languages',o=>o.lang],['Genres',o=>o.genres.join(', ')],['Verification',()=>'Not verified']];
+  return `<div class="bar"><span>${n} of 5 selected${n<3?` · add ${3-n} more to compare`:''}</span><button class="btn primary" data-do="table" ${n<3?'disabled style="opacity:.45"':''}>${state.comparing?'Hide comparison':'Compare'}</button></div>`+
+    (state.comparing&&n>=3?`<div class="scroll card pad" style="margin-top:14px"><table><tr><th></th>${picked.map(o=>`<td><strong>${o.name}</strong></td>`).join('')}</tr>${rows.map(([l,f])=>`<tr><th>${l}</th>${picked.map(o=>`<td>${f(o)}</td>`).join('')}</tr>`).join('')}</table></div>`:'');
+}
+
+const views={
+ home:()=>`<div class="hero"><h1>One platform. Every artist. Every performance. Every fan.</h1><p>Choose where to go. One account works in all three, and you can switch at any time.</p></div><div class="grid">${[
+   ['artists','Softwave Artists','Build your identity','Profiles, portfolios, performance videos, bookings and your audience.'],
+   ['events','Softwave Events','Book live music','Find orchestras, compare packages, request quotes and confirm a date.'],
+   ['fans','Softwave Fans','Follow and listen','Discover artists, follow them, save favourites and see their shows.']
+  ].map(([k,t,tag,d])=>`<article class="card">${k==='fans'?photo('home-'+k):`<div class="collage">${['','-singer','-western'].map(p=>photo('home-'+k+p)).join('')}</div>`}<div class="pad"><span class="tag">${tag}</span><h2 style="margin:10px 0 4px">${t}</h2><p>${d}</p><button class="btn primary" data-area="${k}" style="margin-top:10px">Open ${t.split(' ')[1]}</button></div></article>`).join('')}</div>`,
+
+ discover:()=>`<div class="hero"><h1>${state.kind==='artists'?'Discover artists':'Find music for your function'}</h1></div>
+  <div class="row">${['orchestras','artists'].map(k=>`<button class="chip ${state.kind===k?'on':''}" data-kind="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}<input class="search" id="q" aria-label="Search by name or city" placeholder="Search by name or city" value="${state.q.replace(/"/g,'&quot;')}"><select id="sort" aria-label="Sort by"><option value="followers">Most followed</option>${state.kind==='orchestras'?`<option value="price" ${state.sort==='price'?'selected':''}>Lowest price</option>`:''}</select></div>
+  <div class="row" style="margin:14px 0 22px">${['All','Folk','Melody','Cinema songs','Devotional'].map(g=>`<button class="chip ${state.genre===g?'on':''}" data-genre="${g}">${g}</button>`).join('')}</div>
+  <div id="results">${results()}</div><div id="compare">${compareBar()}</div>`,
+
+ portfolio:()=>{const a=artists[state.artist];return `<div class="cover">${face(a)}<div><span class="tag">${a.genre} · ${a.city}</span><h1 style="margin-top:10px">${a.name}</h1><p>Songs of rain, rivers and home.</p><div class="row" style="margin-top:14px"><button class="btn primary" data-toast="Would open the booking enquiry form">Book for an event</button><button class="btn" data-do="follow" aria-pressed="${state.following}">${state.following?'Following ✓':'Follow'}</button><span class="muted">${a.followers+(state.following?1:0)} followers</span></div></div></div>
+  <div class="two"><section><h2>Watch</h2><div class="card"><div class="video">${photo('video')}<button class="play" aria-label="Play video" data-toast="The real page would play the artist's video here">▶</button></div><div class="pad"><h3>Live on stage</h3><span class="muted">Live performance · separate from released music</span></div></div></section>
+  <section><h2>About</h2><div class="card pad"><p>${a.name} sings ${a.genre.toLowerCase()} for family functions and community stages. This is sample biography text.</p><p><strong>Languages:</strong> Tamil, English</p></div></section></div>
+  <div class="two"><section><h2>Releases</h2><div class="card pad"><h3>Monsoon Songs</h3>${['First Rain','River Road','Evening Lamp'].map(t=>`<div class="track"><span>${t}</span><button class="btn" data-save="${t}" aria-pressed="${state.saved.has(t)}">${state.saved.has(t)?'Saved ✓':'Save'}</button></div>`).join('')}<p>Audio playback comes in a later phase.</p></div></section>
+  <section><h2>Public shows</h2><div class="card pad"><div class="track"><span>Sample community concert<span class="muted">Sat 16 Jan · ${a.city}</span></span></div><p>Only shows the artist chooses to publish. Private bookings never appear here.</p></div></section></div>`},
+
+ studio:()=>`<div class="cover" style="margin-top:20px">${photo('home-events')}<div class="row" style="gap:18px;align-items:flex-end"><div class="round" style="width:110px;margin:0;border:3px solid var(--teal)">${photo('home-events')}</div><div><span class="tag">Orchestra · Madurai · Published</span><h1 style="margin:8px 0 0">River Note Ensemble</h1><p>Folk and cinema favourites for every family celebration</p></div></div></div>
+  <div style="height:16px"></div>
+  <div class="card pad row" style="justify-content:space-between"><div><h3>Publish a new performance video</h3><p>Event customers want to hear you before they enquire.</p></div><button class="btn primary" data-toast="Would open the profile editor with a live preview">Edit profile</button></div>
+  <h2>At a glance</h2><div class="grid">${[['New enquiries','2'],['Awaiting your confirmation','1'],['Followers','420']].map(([l,v])=>`<div class="card pad"><span class="muted">${l}</span><div class="stat">${v}</div></div>`).join('')}</div>
+  <h2>Portfolio</h2><div class="grid">${[['Cover and headline','The first thing visitors see'],['Videos','Live performances'],['Releases','Published music and tracks']].map(([t,d])=>`<div class="card pad"><h3>${t}</h3><p>${d}</p><button class="btn" data-toast="Would manage ${t.toLowerCase()}">Manage</button></div>`).join('')}</div>`,
+
+ bookings:()=>`<div class="hero"><h1>My bookings</h1><p>A quote you accept is not a confirmed date until the performer confirms it.</p></div>${[['Wedding · River Note Ensemble','Sun 14 Feb · Madurai',2,'Awaiting confirmation'],['Birthday · Blue Hour Band','Sat 6 Mar · Chennai',1,'Quote sent']].map(([t,d,step,s])=>`<div class="card pad" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>${t}</h3><span class="tag">${s}</span></div><span class="muted">${d}</span><div class="row" style="margin-top:12px">${['Enquiry','Quote','Accepted','Confirmed'].map((x,i)=>`<span class="chip ${i<=step?'on':''}">${x}</span>`).join('')}</div></div>`).join('')}`,
+
+ library:()=>`<div class="hero"><h1>Your library</h1></div><h2>Following</h2>${state.following?`<p>${artists[state.artist].name}</p>`:'<p>Follow an artist from their page and they appear here.</p>'}<h2>Saved tracks</h2>${state.saved.size?`<div class="card pad">${[...state.saved].map(t=>`<div class="track">${t}</div>`).join('')}</div>`:'<p>Nothing saved yet.</p>'}`
+};
+
+const $=s=>document.querySelector(s);
+function render(){
+  const title={artists:'Artists',events:'Events',fans:'Fans'};
+  $('header').innerHTML=`<button class="brand" data-area="home">${logo}</button>${area==='home'?'':`<nav aria-label="Experience">${Object.entries(title).map(([k,v])=>`<button class="${area===k?'on':''}" data-area="${k}">${v}</button>`).join('')}</nav><nav aria-label="${title[area]} pages">${nav[area].map(([v,l])=>`<button class="${state.view===v?'on':''}" data-view="${v}">${l}</button>`).join('')}</nav>`}<span class="who">Sample user</span>`;
+  $('main').innerHTML=views[state.view]();
+}
+let timer;
+function toast(msg){const t=$('.toast');t.textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2600)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const d=b.dataset;
+  if(b.id==='desk'||b.id==='mob'){$('#app').classList.toggle('phone',b.id==='mob');$('#desk').setAttribute('aria-pressed',b.id==='desk');$('#mob').setAttribute('aria-pressed',b.id==='mob');return}
+  if(d.toast) return toast(d.toast);
+  if(d.area){area=d.area;state.view=area==='home'?'home':nav[area][0][0];state.kind=area==='fans'?'artists':'orchestras';state.genre='All';state.q='';scrollTo(0,0)}
+  else if(d.view){state.view=d.view;scrollTo(0,0)}
+  else if(d.kind){state.kind=d.kind;state.sort='followers'}
+  else if(d.genre) state.genre=d.genre;
+  else if(d.artist!==undefined){state.artist=Number(d.artist);state.following=false;state.view='portfolio';if(area==='events')area='fans';scrollTo(0,0)}
+  else if(d.compare){const id=Number(d.compare);if(state.compare.has(id))state.compare.delete(id);else if(state.compare.size<5)state.compare.add(id);else return toast('You can compare up to five');}
+  else if(d.do==='table') state.comparing=!state.comparing;
+  else if(d.do==='follow') state.following=!state.following;
+  else if(d.save){state.saved.has(d.save)?state.saved.delete(d.save):state.saved.add(d.save)}
+  else return;
+  render();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q') state.q=e.target.value;
+  else if(e.target.id==='sort') state.sort=e.target.value;
+  else return;
+  $('#results').innerHTML=results();
+});
+render();
+</script>
+</body>
+</html>

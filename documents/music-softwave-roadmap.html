@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Softwave product roadmap: an artist-first platform, starting with orchestra showcases and family-function bookings.">
+  <title>Softwave · Product Roadmap</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101015;
+      --surface: #191920;
+      --surface-2: #20202a;
+      --line: rgba(255,255,255,.09);
+      --text: #f3f0f8;
+      --muted: #aaa6b5;
+      --soft: #777383;
+      --violet: #b69be9;
+      --green: #83d2aa;
+      --amber: #e2bd78;
+      --blue: #8db9e8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 80% 0%, #272039 0, transparent 38rem), var(--bg); }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 780; letter-spacing: -.6px; }
+    .mark { width: 31px; height: 31px; display: flex; align-items: end; justify-content: center; gap: 3px; border-radius: 10px; padding: 7px; background: linear-gradient(140deg, #aa8be2, #7054a7); }
+    .mark i { width: 3px; border-radius: 4px; background: white; }
+    .mark i:nth-child(1) { height: 8px; }
+    .mark i:nth-child(2) { height: 14px; }
+    .mark i:nth-child(3) { height: 10px; }
+    .doc-meta { color: var(--soft); font-size: 11px; text-align: right; }
+    .hero { padding: 76px 0 52px; }
+    .eyebrow { color: var(--violet); font-size: 10px; font-weight: 850; letter-spacing: 1.8px; text-transform: uppercase; }
+    h1 { max-width: 850px; margin: 13px 0 16px; font-size: clamp(38px, 7vw, 68px); line-height: 1.02; letter-spacing: -3px; }
+    .hero > p { max-width: 710px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 23px; }
+    .tag { border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; color: #d3cedd; background: rgba(255,255,255,.025); font-size: 10px; }
+    main { padding-bottom: 60px; }
+    section { margin-top: 24px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 0 0 13px; }
+    .section-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.6px; }
+    .section-heading p { max-width: 470px; margin: 0; color: var(--soft); font-size: 10px; line-height: 1.6; text-align: right; }
+    .card { border: 1px solid var(--line); border-radius: 14px; padding: 19px; background: linear-gradient(145deg, rgba(32,32,42,.96), rgba(24,24,31,.96)); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .callout { display: flex; align-items: flex-start; gap: 13px; border-color: rgba(182,155,233,.24); background: linear-gradient(120deg, rgba(132,103,182,.15), rgba(32,32,42,.85)); }
+    .callout-icon { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; background: rgba(182,155,233,.13); color: var(--violet); font-size: 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 14px; }
+    .card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .card ul { margin: 10px 0 0; padding-left: 17px; color: var(--muted); font-size: 10px; line-height: 1.9; }
+    .workflow { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 9px; counter-reset: step; }
+    .step { position: relative; min-height: 160px; border: 1px solid var(--line); border-radius: 12px; padding: 15px; background: var(--surface); counter-increment: step; }
+    .step::before { content: "0" counter(step); display: inline-block; margin-bottom: 20px; color: var(--violet); font-size: 9px; font-weight: 850; letter-spacing: 1px; }
+    .step h3 { margin: 0 0 7px; font-size: 12px; }
+    .step p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.65; }
+    .step .owner { display: inline-block; margin-top: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 7px; color: var(--soft); font-size: 8px; }
+    .status-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .status { border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; color: #ddd6e9; background: rgba(255,255,255,.025); font-size: 9px; }
+    .status.received { border-color: rgba(226,189,120,.2); color: var(--amber); }
+    .status.quoted { border-color: rgba(182,155,233,.24); color: var(--violet); }
+    .status.confirmed { border-color: rgba(131,210,170,.2); color: var(--green); }
+    .checklist { display: grid; gap: 8px; margin-top: 12px; }
+    .check { display: flex; gap: 9px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .check b { color: var(--green); }
+    .schema { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #0c0c11; }
+    .schema pre { margin: 0; color: #d0c8df; font: 10px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .schema .comment { color: #777383; }
+    .phase { display: grid; grid-template-columns: 90px 1fr auto; align-items: start; gap: 16px; border-top: 1px solid var(--line); padding: 16px 0; }
+    .phase:first-child { border-top: 0; padding-top: 0; }
+    .phase-label { color: var(--violet); font-size: 9px; font-weight: 850; letter-spacing: 1px; }
+    .phase h3 { margin: 0 0 5px; font-size: 12px; }
+    .phase p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .phase-status { border: 1px solid var(--line); border-radius: 999px; padding: 5px 8px; color: var(--amber); font-size: 8px; white-space: nowrap; }
+    .phase-status.prototype { color: var(--blue); }
+    .phase-status.future { color: var(--soft); }
+    .warning { border-color: rgba(226,189,120,.2); background: rgba(226,189,120,.045); }
+    .warning h3 { color: var(--amber); }
+    .interactive { border-color: rgba(182,155,233,.26); }
+    .demo-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+    .demo-toolbar label, .demo-form label, .profile-form label, .quote-form label, .availability-form label { display: flex; flex-direction: column; gap: 6px; color: #bdb8c8; font-size: 10px; font-weight: 650; }
+    .demo-toolbar select, .demo-form input, .demo-form select, .demo-form textarea, .profile-form input, .profile-form textarea, .profile-form select, .quote-form input, .quote-form textarea, .availability-form input, .availability-form select, .thread-form input {
+      width: 100%; min-height: 37px; border: 1px solid var(--line); border-radius: 7px; padding: 9px 10px; outline: none; background: #14141a; color: var(--text); font: inherit; font-size: 10px;
+    }
+    .demo-form textarea, .profile-form textarea, .quote-form textarea { min-height: 74px; resize: vertical; }
+    .demo-form input:focus, .demo-form select:focus, .demo-form textarea:focus, .profile-form input:focus, .profile-form textarea:focus, .profile-form select:focus, .quote-form input:focus, .quote-form textarea:focus, .availability-form input:focus, .availability-form select:focus, .thread-form input:focus { border-color: var(--violet); }
+    .demo-tabs { display: flex; gap: 7px; }
+    button { font: inherit; }
+    .btn { min-height: 36px; border: 1px solid rgba(182,155,233,.23); border-radius: 8px; padding: 0 12px; background: linear-gradient(140deg,#9c7bcf,#7356a8); color: #fff; font-size: 10px; font-weight: 750; cursor: pointer; }
+    .btn.secondary { border-color: var(--line); background: rgba(255,255,255,.04); color: #ded8eb; }
+    .btn.quiet { border-color: transparent; background: transparent; color: #c3b0e4; }
+    .btn:disabled { cursor: not-allowed; opacity: .48; }
+    .demo-view { display: none; }
+    .demo-view.active { display: block; }
+    .demo-columns { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap: 12px; }
+    .demo-panel { border: 1px solid var(--line); border-radius: 11px; padding: 15px; background: rgba(10,10,15,.22); }
+    .demo-panel h3 { margin: 0 0 12px; }
+    .demo-form, .profile-form, .quote-form, .availability-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .demo-form .wide, .profile-form .wide, .quote-form .wide, .availability-form .wide { grid-column: 1 / -1; }
+    .demo-form .form-actions, .profile-form .form-actions, .quote-form .form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; margin-top: 3px; }
+    .demo-notice { margin: 0 0 13px; border: 1px solid rgba(226,189,120,.2); border-radius: 8px; padding: 9px 11px; background: rgba(226,189,120,.055); color: #ddc48e; font-size: 9px; line-height: 1.55; }
+    .demo-notice:empty { display: none; }
+    .demo-status { min-height: 18px; margin-top: 10px; color: var(--green); font-size: 9px; }
+    .profile-preview { display: flex; flex-direction: column; gap: 10px; }
+    .profile-preview .genres { display: flex; flex-wrap: wrap; gap: 6px; }
+    .profile-preview .tag { color: #d7c9ed; }
+    .video-list, .request-list { display: grid; gap: 9px; margin-top: 12px; }
+    .video-item, .request-item { border: 1px solid var(--line); border-radius: 9px; padding: 11px; background: rgba(255,255,255,.018); }
+    .video-item video { width: 100%; max-height: 220px; margin: 8px 0; border-radius: 6px; background: #07070a; }
+    .video-item-top, .request-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .video-item strong, .request-head strong { display: block; color: #e6e1ee; font-size: 10px; }
+    .video-item small, .request-item small { color: var(--soft); font-size: 8px; line-height: 1.5; }
+    .link-button { border: 0; padding: 2px 0; background: transparent; color: var(--violet); font-size: 9px; cursor: pointer; }
+    .request-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 11px 0; }
+    .request-facts div { min-width: 0; }
+    .request-facts span { display: block; color: var(--soft); font-size: 8px; }
+    .request-facts strong { display: block; margin-top: 3px; color: #ccc6d7; font-size: 9px; overflow-wrap: anywhere; }
+    .request-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .quote-form, .thread-form { margin-top: 11px; border-top: 1px solid var(--line); padding-top: 11px; }
+    .thread { display: grid; gap: 6px; max-height: 120px; overflow: auto; margin: 10px 0; }
+    .thread p { border-left: 2px solid rgba(182,155,233,.4); padding-left: 8px; font-size: 9px; }
+    .thread p strong { color: #d7c8ec; }
+    .thread-form { display: flex; gap: 7px; }
+    .availability-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .availability-list .status { display: inline-flex; align-items: center; gap: 6px; }
+    .tabs-help { color: var(--soft); font-size: 9px; }
+    .artist-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    .artist-card { border: 1px solid var(--line); border-radius: 9px; padding: 11px; background: rgba(255,255,255,.018); }
+    .artist-card.selected { border-color: rgba(182,155,233,.5); background: rgba(142,112,192,.1); }
+    .artist-card h3 { margin: 0 0 4px; font-size: 11px; }
+    .artist-card p { margin: 5px 0 10px; font-size: 9px; }
+    .artist-card small { color: var(--soft); font-size: 8px; }
+    .artist-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .fan-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 12px; }
+    .fan-stat { border: 1px solid var(--line); border-radius: 8px; padding: 9px; }
+    .fan-stat span { display: block; color: var(--soft); font-size: 8px; }
+    .fan-stat strong { display: block; margin-top: 4px; color: #e6dff0; font-size: 14px; }
+    .followed-list { display: grid; gap: 6px; margin-top: 8px; }
+    .follow-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 7px 0; color: #d3ccdf; font-size: 9px; }
+    .detail-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: rgba(255,255,255,.02); }
+    .detail-hero h3 { margin: 7px 0 5px; font-size: 16px; }
+    .detail-hero p { max-width: 650px; }
+    .detail-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .detail-metrics .tag strong { color: white; }
+    .track-list { display: grid; gap: 7px; margin-top: 12px; }
+    .track-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 9px 0; }
+    .track-row strong { display: block; color: #e2dce9; font-size: 10px; }
+    .track-row small { display: block; margin-top: 4px; color: var(--soft); font-size: 8px; }
+    .membership-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 10px; }
+    .membership-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: rgba(255,255,255,.02); }
+    .membership-card strong { display: block; color: #ded5ed; font-size: 10px; }
+    .membership-card small { display: block; min-height: 28px; margin: 4px 0 8px; color: var(--soft); font-size: 8px; line-height: 1.5; }
+    .membership-card .btn { width: 100%; padding: 0 7px; font-size: 8px; }
+    .footer { margin-top: 30px; border-top: 1px solid var(--line); padding: 17px 0 28px; color: var(--soft); font-size: 9px; line-height: 1.7; }
+    @media (max-width: 800px) {
+      .workflow { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .step { min-height: 135px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .top { align-items: flex-start; }
+      .doc-meta { max-width: 120px; line-height: 1.5; }
+      .hero { padding: 53px 0 34px; }
+      h1 { letter-spacing: -1.7px; }
+      .hero > p { font-size: 13px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .section-heading p { text-align: left; }
+      .grid-2, .workflow { grid-template-columns: 1fr; }
+      .step { min-height: auto; }
+      .step::before { margin-bottom: 10px; }
+      .phase { grid-template-columns: 1fr; gap: 7px; }
+      .phase-status { justify-self: start; }
+      .card { padding: 15px; }
+      .demo-toolbar { align-items: stretch; flex-direction: column; }
+      .demo-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      .demo-columns { grid-template-columns: 1fr; }
+      .demo-form, .profile-form, .quote-form, .availability-form { grid-template-columns: 1fr; }
+      .demo-form .wide, .profile-form .wide, .quote-form .wide, .availability-form .wide { grid-column: auto; }
+      .request-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .video-item-top, .request-head { flex-direction: column; }
+      .thread-form { flex-direction: column; }
+      .artist-grid, .membership-grid { grid-template-columns: 1fr; }
+      .detail-hero { flex-direction: column; }
+      .track-row { grid-template-columns: 1fr auto; }
+      .track-row .track-actions { grid-column: 1 / -1; }
+    }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --surface: #fff; --surface-2: #fff; --text: #17151d; --muted: #444; --soft: #666; --line: #ddd; }
+      body { background: white; color: #17151d; }
+      .card, .step, .schema { break-inside: avoid; box-shadow: none; background: white; }
+      .hero { padding-top: 35px; }
+      .footer { color: #555; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap top">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Softwave</div>
+    <div class="doc-meta">Product direction · Draft 01<br>Orchestra booking MVP</div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="eyebrow">Artist-first music & live</div>
+      <h1>A home for music, artists, fans, and live experiences.</h1>
+      <p>Softwave brings individual artists, orchestras, fans, event bookers, and industry partners together. Explore artist pages and performances, build a fan library, support creators, and plan live experiences—all starting with a practical orchestra-booking journey.</p>
+      <div class="hero-tags">
+        <span class="tag">Starting with orchestras</span>
+        <span class="tag">Folk · Melody · Cinema songs</span>
+        <span class="tag">Individual artist pages</span>
+        <span class="tag">Followers · saved performances · fan pages</span>
+        <span class="tag">Separate PostgreSQL schema: music</span>
+        <span class="tag">Real payments later</span>
+      </div>
+    </div>
+
+    <section class="card interactive" id="try-demo">
+      <div class="section-heading">
+        <h2>Explore the Softwave product prototype</h2>
+        <p>Discover individual performers, follow and save music, then switch to Artist or Event Booker tools. Demo data is saved in this browser.</p>
+      </div>
+      <p class="demo-notice" id="storage-notice" role="status">Interactive local demo: profile, availability and enquiries stay in this browser. Videos are previewed locally and are not uploaded.</p>
+      <div class="demo-toolbar">
+        <label for="demo-role">Open workspace
+          <select id="demo-role">
+            <option value="fan">Fan · discover & follow artists</option>
+            <option value="customer">Event Booker · find an orchestra</option>
+            <option value="artist">Orchestra · manage profile & enquiries</option>
+          </select>
+        </label>
+        <div class="demo-tabs">
+          <button class="btn secondary" type="button" data-role-button="fan">Fan view</button>
+          <button class="btn secondary" type="button" data-role-button="customer">Customer view</button>
+          <button class="btn secondary" type="button" data-role-button="artist">Orchestra view</button>
+          <button class="btn quiet" type="button" id="reset-demo">Reset demo data</button>
+        </div>
+      </div>
+
+      <div class="demo-view" data-view="fan">
+        <div class="demo-columns">
+          <article class="demo-panel">
+            <div class="section-heading"><h2>Discover artists</h2><p>Filter artists by style or location, open their profile, and follow the ones you love.</p></div>
+            <div class="demo-form">
+              <label>Music style<select id="fan-genre-filter"><option value="">All styles</option><option>Folk</option><option>Melody</option><option>Cinema songs</option><option>Indie electronic</option><option>Indie folk</option><option>Alternative</option></select></label>
+              <label>City<input id="fan-city-filter" placeholder="Any city"></label>
+            </div>
+            <div class="artist-grid" id="fan-artist-list" style="margin-top:12px"></div>
+          </article>
+          <article class="demo-panel">
+            <h2>Your fan page</h2>
+            <p>A personal hub for artists you follow and tracks you save. This sample fan identity is local to this browser.</p>
+            <div class="fan-stats" id="fan-stats"></div>
+            <h3 style="margin-top:16px">Following</h3>
+            <div class="followed-list" id="fan-following"></div>
+            <h3 style="margin-top:16px">Saved tracks</h3>
+            <div class="followed-list" id="fan-saved-tracks"></div>
+          </article>
+        </div>
+        <article class="demo-panel" style="margin-top:12px">
+          <div class="section-heading"><h2 id="artist-detail-title">Artist profile</h2><p id="artist-detail-subtitle">Select an artist to view their performance page.</p></div>
+          <div id="fan-artist-detail"></div>
+        </article>
+        <div class="demo-columns" style="margin-top:12px">
+          <article class="demo-panel">
+            <h3>Upcoming live performances</h3>
+            <div id="fan-events" class="request-list"></div>
+          </article>
+          <article class="demo-panel">
+            <h3>Support an artist</h3>
+            <p>Select a sample membership tier. This records demo support only—no payment is collected.</p>
+            <div id="fan-memberships" class="membership-grid"></div>
+            <div class="demo-status" id="fan-status" role="status" aria-live="polite"></div>
+          </article>
+        </div>
+        <p class="tabs-help" style="margin-top:12px">Fan follows, saved tracks, sample support and ticket interests are browser-local demo activity, not real accounts, streams, ticket purchases or payments.</p>
+      </div>
+
+      <div class="demo-view active" data-view="customer">
+        <div class="demo-columns">
+          <article class="demo-panel">
+            <div class="demo-form" style="margin-bottom:12px">
+              <label>Filter by music style<select id="genre-filter"><option value="">All styles</option><option>Folk</option><option>Melody</option><option>Cinema songs</option><option>Devotional</option></select></label>
+              <label>Filter by city<input id="city-filter" placeholder="Any city"></label>
+            </div>
+            <p class="demo-status" id="browse-status" role="status" aria-live="polite"></p>
+            <div class="profile-preview" id="customer-profile"></div>
+            <div class="video-list" id="customer-videos"></div>
+          </article>
+          <article class="demo-panel">
+            <h3>Tell us about your function</h3>
+            <form class="demo-form" id="enquiry-form">
+              <label>Your name<input name="customerName" autocomplete="name" required></label>
+              <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
+              <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+              <label>Function type<select name="eventType" required><option value="">Choose one</option><option>Wedding</option><option>Reception</option><option>Engagement</option><option>Birthday</option><option>Anniversary</option><option>Housewarming</option><option>Temple / cultural event</option><option>Other</option></select></label>
+              <label>Preferred date<input name="eventDate" type="date" required></label>
+              <label>City / location<input name="city" autocomplete="address-level2" required></label>
+              <label>Expected guests<input name="guestCount" type="number" min="1" max="100000" required></label>
+              <label>Music preference<select name="musicPreference"><option>Folk</option><option>Melody</option><option>Cinema songs</option><option>Folk + melody</option><option>Mixed set</option><option>Suggest a set for me</option></select></label>
+              <label>Performance duration<select name="duration"><option>1 hour</option><option>2 hours</option><option>3 hours</option><option>4+ hours</option><option>Not sure yet</option></select></label>
+              <label>Approximate budget<select name="budget"><option>Need a quote</option><option>Under ₹50,000</option><option>₹50,000–₹1,00,000</option><option>₹1,00,000–₹2,00,000</option><option>Above ₹2,00,000</option></select></label>
+              <label class="wide">Venue and other details<textarea name="notes" placeholder="Venue, sound system, special songs, event schedule..."></textarea></label>
+              <div class="form-actions"><button class="btn" type="submit">Send booking enquiry</button></div>
+            </form>
+            <div class="demo-status" id="enquiry-status" role="status" aria-live="polite"></div>
+          </article>
+        </div>
+        <article class="demo-panel" style="margin-top:12px">
+          <h3>Your requests and quotes</h3>
+          <div class="request-list" id="customer-requests"></div>
+        </article>
+      </div>
+
+      <div class="demo-view" data-view="artist">
+        <article class="demo-panel" style="margin-bottom:12px">
+          <div class="section-heading"><h2>Artist overview</h2><p>Sample profile metrics with fan follows and enquiries from this local demo.</p></div>
+          <div class="fan-stats" id="artist-summary"></div>
+          <div class="artist-card-actions"><button class="btn secondary" type="button" id="open-public-profile">View public artist page</button></div>
+        </article>
+        <div class="demo-columns">
+          <article class="demo-panel">
+            <h3>Orchestra profile</h3>
+            <form class="profile-form" id="profile-form">
+              <label>Orchestra name<input name="name" required></label>
+              <label>Base city<input name="city" required></label>
+              <label class="wide">Short introduction<textarea name="bio" required></textarea></label>
+              <label>Genres (comma-separated)<input name="genres" placeholder="Folk, Melody, Cinema songs" required></label>
+              <label>Languages<input name="languages" placeholder="Tamil, Telugu, Hindi"></label>
+              <label>Ensemble size<input name="ensemble" placeholder="8–12 artists"></label>
+              <label>Travel area<input name="travel" placeholder="Chennai + South India"></label>
+              <label>Performance sets<input name="sets" placeholder="1–4 hours"></label>
+              <label>Starting package price (₹)<input name="startingPrice" type="number" min="0"></label>
+              <label class="wide">Sound and equipment notes<textarea name="equipment" placeholder="Sound system, microphones, stage, power..."></textarea></label>
+              <div class="form-actions"><button class="btn" type="submit">Save profile</button></div>
+            </form>
+            <div class="demo-status" id="profile-status" role="status" aria-live="polite"></div>
+          </article>
+          <article class="demo-panel">
+            <h3>Performance video samples</h3>
+            <form class="profile-form" id="video-form">
+              <label>Performance style<select name="genre"><option>Folk</option><option>Melody</option><option>Cinema songs</option><option>Devotional</option><option>Mixed set</option></select></label>
+              <label>Select a video<input name="video" type="file" accept="video/*" required></label>
+              <div class="form-actions"><button class="btn secondary" type="submit">Add local preview</button></div>
+            </form>
+            <div class="demo-status" id="video-status" role="status" aria-live="polite"></div>
+            <div class="video-list" id="artist-videos"></div>
+            <p class="tabs-help">Prototype limits: up to 100 MB per video; browser preview only; files are not uploaded and do not survive a refresh.</p>
+          </article>
+        </div>
+        <article class="demo-panel" style="margin-top:12px">
+          <h3>Availability blocks</h3>
+          <p>Mark dates when the orchestra cannot take a new event. A confirmed demo booking blocks its event date automatically.</p>
+          <form class="availability-form" id="availability-form">
+            <label>Date<input name="date" type="date" required></label>
+            <label>Reason<select name="reason"><option>Already booked</option><option>Unavailable</option><option>Travel / rest day</option></select></label>
+            <div class="form-actions"><button class="btn secondary" type="submit">Block date</button></div>
+          </form>
+          <div class="demo-status" id="artist-status" role="status" aria-live="polite"></div>
+          <div class="availability-list" id="availability-list"></div>
+        </article>
+        <article class="demo-panel" style="margin-top:12px">
+          <h3>Booking enquiry inbox</h3>
+          <div class="request-list" id="artist-requests"></div>
+        </article>
+      </div>
+      <p class="tabs-help" style="margin:14px 0 0">This is an interactive product mockup, not the production Softwave app. No account login, cloud media, real messages, calendar reservation, contract, or payment is connected.</p>
+    </section>
+
+    <section>
+      <div class="card callout">
+        <div class="callout-icon" aria-hidden="true">♫</div>
+        <div>
+          <h3>The first use case</h3>
+          <p>An orchestra creates a profile, showcases performance videos, and receives structured enquiries from people planning family functions. The customer describes the event; the orchestra checks availability, sends a quote, and the customer can accept it. A request is not a reservation until both sides agree to the final real-world terms.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>Booking journey</h2>
+        <p>One request carries enough detail for the orchestra to assess fit, timing, travel, and price without exposing private event details publicly.</p>
+      </div>
+      <div class="workflow">
+        <article class="step"><h3>Build the showcase</h3><p>Add orchestra bio, genres, languages, ensemble size, service area, set options, and performance samples.</p><span class="owner">Orchestra</span></article>
+        <article class="step"><h3>Find a fit</h3><p>Customer browses profiles and watches folk, melody, or cinema-song examples.</p><span class="owner">Customer</span></article>
+        <article class="step"><h3>Send an enquiry</h3><p>Share function type, date, city, venue, guest count, duration, music preferences, budget, and contact details.</p><span class="owner">Customer</span></article>
+        <article class="step"><h3>Check & quote</h3><p>Orchestra checks its calendar, asks follow-up questions if needed, then sends a package quote with inclusions and terms.</p><span class="owner">Orchestra</span></article>
+        <article class="step"><h3>Agree & prepare</h3><p>Customer accepts or requests changes. Both sides confirm the final scope, schedule, cancellation terms, and payment plan.</p><span class="owner">Both sides</span></article>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Suggested enquiry states</h3>
+        <div class="status-list">
+          <span class="status received">Enquiry received</span>
+          <span class="status">More details requested</span>
+          <span class="status quoted">Availability checked · quote sent</span>
+          <span class="status">Changes requested</span>
+          <span class="status confirmed">Accepted · awaiting final confirmation</span>
+          <span class="status confirmed">Confirmed</span>
+          <span class="status">Declined / cancelled / expired</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>What the MVP includes</h2>
+        <p>Build trust and a useful booking loop first. Avoid implying that sample states are verified or financially binding.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Orchestra workspace</h3>
+          <div class="checklist">
+            <div class="check"><b>✓</b><span>Profile: name, description, genres, languages, location, travel radius, ensemble size, and contact preferences.</span></div>
+            <div class="check"><b>✓</b><span>Performance media: video title, genre, duration, thumbnail, and a hosted media reference.</span></div>
+            <div class="check"><b>✓</b><span>Service options: event types, set length, sound/backline needs, indicative starting price, and travel fees.</span></div>
+            <div class="check"><b>✓</b><span>Private enquiry inbox with request details, status, quote, and activity history.</span></div>
+            <div class="check"><b>✓</b><span>Availability view to prevent accidental overlapping confirmed bookings.</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Customer experience</h3>
+          <div class="checklist">
+            <div class="check"><b>✓</b><span>Browse orchestra profiles and filter by style, location, event type, and service area.</span></div>
+            <div class="check"><b>✓</b><span>Watch public performance samples before contacting the performer.</span></div>
+            <div class="check"><b>✓</b><span>Submit a guided enquiry with date, location, audience, duration, preferences, and budget.</span></div>
+            <div class="check"><b>✓</b><span>View quotes, compare inclusions, ask questions, and accept or request changes.</span></div>
+            <div class="check"><b>✓</b><span>Receive clear status updates; event contact details are visible only to the involved parties.</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>Full Softwave product map</h2>
+        <p>The standalone demo makes the fan discovery and orchestra-booking path interactive. These are the broader product areas planned around that core.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Individual artist & orchestra pages</h3>
+          <p>Each performer gets a distinct identity and public profile—not one generic orchestra listing.</p>
+          <ul><li>Bio, location, genres, languages, and artist type</li><li>Releases, set lists, performance recordings, and video showcase</li><li>Follower count, saved works, upcoming shows, and contact/booking action</li><li>Orchestra packages, ensemble size, travel area, and technical needs</li></ul>
+        </article>
+        <article class="card">
+          <h3>Fan pages & listening</h3>
+          <p>A personal space to discover creators, keep favorites, and follow what they publish.</p>
+          <ul><li>Artist discovery with genre and city filters</li><li>Follow/unfollow artists and see follower counts update</li><li>Save performances to a personal list</li><li>Listening history, recommendations, and a year-in-review view</li><li>Artist updates and release notifications</li></ul>
+        </article>
+        <article class="card">
+          <h3>Artist workspace & earnings</h3>
+          <p>Tools for creators to manage their catalog, audience, opportunities, and income sources.</p>
+          <ul><li>Audience cohorts and privacy-safe aggregate insights</li><li>Catalog, contributor credits, rights status, and split agreements</li><li>Performance and release publishing workflow</li><li>Memberships, merch, live bookings, and transparent ledger</li><li>Statements and payout requests after compliant payments exist</li></ul>
+        </article>
+        <article class="card">
+          <h3>Live events & fan support</h3>
+          <p>Ways for fans to support creators directly and find live performances.</p>
+          <ul><li>Supporter memberships and artist-exclusive access</li><li>Event listings, presale access, and ticket interests</li><li>Artist store, merch catalog, and unified fan cart</li><li>Order history and fulfillment status</li><li>Clear fees, refunds, and support when real commerce is introduced</li></ul>
+        </article>
+        <article class="card">
+          <h3>Industry workspaces</h3>
+          <p>Focused tools for the people who help music reach audiences and live stages.</p>
+          <ul><li>Music directors: projects, credits, and split approvals</li><li>Venues: listing, technical details, calendar, and requests</li><li>Event organisers: event plans, venue selection, ticketing, settlement</li><li>Brands: briefs, artist matching, opt-in, and campaign reporting</li><li>Sales teams: artist onboarding and migration plans</li></ul>
+        </article>
+        <article class="card">
+          <h3>Platform trust & operations</h3>
+          <p>Safety and support capabilities to build before scaling real users and money.</p>
+          <ul><li>Authentication, role-based authorization, and account recovery</li><li>Content/report review, rights workflows, and audit history</li><li>Private customer and artist communications</li><li>Admin tools, analytics, dispute handling, and support</li><li>Secure media, privacy controls, and payment reconciliation</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>Data foundation</h2>
+        <p>Keep existing PostgreSQL schemas untouched. Put Softwave-owned tables and migrations in a new <code>music</code> schema in the same database.</p>
+      </div>
+      <div class="schema"><pre><span class="comment">-- Initial domain model (conceptual; final columns and constraints come with implementation)</span>
+music.users
+music.orchestra_profiles
+music.performance_videos
+music.service_packages
+music.availability_blocks
+music.booking_requests
+music.booking_messages
+music.quotes
+music.booking_status_events
+
+<span class="comment">-- Core relationships</span>
+users 1 ── 0..1 orchestra_profiles
+orchestra_profiles 1 ── * performance_videos
+orchestra_profiles 1 ── * service_packages
+orchestra_profiles 1 ── * availability_blocks
+booking_requests * ── 1 orchestra_profiles
+booking_requests 1 ── * booking_messages
+booking_requests 1 ── * quotes
+booking_requests 1 ── * booking_status_events</pre></div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>Delivery phases</h2>
+        <p>Progress from a testable product slice to reliable operations. Do not treat later-phase payment, messaging, or media features as already available.</p>
+      </div>
+      <div class="card">
+        <div class="phase">
+          <div class="phase-label">PHASE 0</div>
+          <div><h3>Validate the workflow</h3><p>Test the orchestra showcase, customer enquiry form, quote response, and acceptance flow with a small set of real performers and event planners. Confirm terminology, required fields, and privacy expectations.</p></div>
+          <span class="phase-status prototype">Prototype now</span>
+        </div>
+        <div class="phase">
+          <div class="phase-label">PHASE 1</div>
+          <div><h3>Production booking core</h3><p>Accounts and roles, orchestra profiles, secure media references, enquiries, quote revisions, status history, notifications, and availability conflict checks. Use server-side authorization and audit-sensitive transitions.</p></div>
+          <span class="phase-status">First real MVP</span>
+        </div>
+        <div class="phase">
+          <div class="phase-label">PHASE 2</div>
+          <div><h3>Confirmation & operations</h3><p>Agreed booking terms, cancellation/reschedule policies, reminders, post-event completion, reviews, and support workflows. Introduce payment-provider integration only after provider, jurisdiction, refunds, and dispute handling are selected.</p></div>
+          <span class="phase-status future">Future</span>
+        </div>
+        <div class="phase">
+          <div class="phase-label">PHASE 3</div>
+          <div><h3>Broader artist & fan platform</h3><p>Catalog and rights metadata, follows and saved music, memberships, merch, and the transparent earnings ledger—expanded as separate, validated product slices.</p></div>
+          <span class="phase-status future">Future</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid-2">
+        <article class="card warning">
+          <h3>Trust boundaries</h3>
+          <p>Enquiries are not confirmed bookings. A profile or video is not automatically verified. Do not collect an advance until pricing, terms, cancellation/refund policy, payment-provider requirements, and support responsibilities are defined.</p>
+        </article>
+        <article class="card">
+          <h3>Prototype versus real app</h3>
+          <p>The current orchestra screens are browser-local interaction previews. Video previews are not uploaded or shared publicly; enquiry data does not reach the server; availability is not locked; and quotes are not contracts. Production implementation requires persistent backend storage and authenticated access.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <strong>Softwave · Product direction</strong><br>
+      Working scope for discussion, not a launch commitment. Architecture, privacy, security, local legal requirements, and payment operations should be reviewed before production release.
+    </footer>
+  </main>
+    <script>
+      (() => {
+        "use strict";
+
+        const STORAGE_KEY = "softwave-orchestra-booking-demo-v1";
+        const defaultProfile = {
+          name: "Swaranjali Orchestra",
+          city: "Chennai",
+          bio: "Live orchestra for weddings, receptions, birthdays and family celebrations.",
+          genres: "Folk, Melody, Cinema songs",
+          languages: "Tamil, Telugu, Hindi",
+          ensemble: "8–12 artists",
+          travel: "Chennai + selected South India travel",
+          sets: "1–4 hours",
+          startingPrice: "50000",
+          equipment: "Sound system and microphones can be discussed in the quote."
+        };
+        const demoArtists = [
+          { id: "swaranjali", name: "Swaranjali Orchestra", kind: "Orchestra", genres: ["Folk", "Melody", "Cinema songs"], city: "Chennai", bio: "A live orchestra for weddings and family celebrations, blending folk favorites, timeless melodies and cinema hits.", languages: "Tamil · Telugu · Hindi", followers: 6840, tracks: [{ title: "Village Festival Medley", genre: "Folk", duration: "4:12" }, { title: "Golden Melody Classics", genre: "Melody", duration: "5:08" }, { title: "Cinema Celebration Set", genre: "Cinema songs", duration: "6:24" }] },
+          { id: "aanya", name: "Aanya Rao", kind: "Singer-songwriter", genres: ["Indie electronic", "Melody"], city: "Chennai", bio: "Intimate songwriting and soft electronic textures for late-night listening.", languages: "Tamil · English", followers: 84200, tracks: [{ title: "Paper Moons", genre: "Indie electronic", duration: "3:42" }, { title: "Rooms We Remember", genre: "Melody", duration: "4:08" }, { title: "After the Rain", genre: "Indie electronic", duration: "3:18" }] },
+          { id: "kaveri", name: "Kaveri Collective", kind: "Folk ensemble", genres: ["Indie folk", "Folk"], city: "Bengaluru", bio: "Acoustic folk stories carried by strings, hand percussion and many voices.", languages: "Kannada · Tamil · English", followers: 31600, tracks: [{ title: "Monsoon Room", genre: "Indie folk", duration: "4:16" }, { title: "River Song", genre: "Folk", duration: "3:54" }] },
+          { id: "northstar", name: "Northstar Echo", kind: "Alternative band", genres: ["Alternative", "Melody"], city: "Mumbai", bio: "A spacious alternative sound built for small rooms and big sing-alongs.", languages: "Hindi · English", followers: 52800, tracks: [{ title: "Small Hours", genre: "Alternative", duration: "3:51" }, { title: "Borrowed Light", genre: "Melody", duration: "4:02" }] }
+        ];
+        const state = { profile: { ...defaultProfile }, requests: [], blockedDates: [], followed: [], savedTracks: [], memberships: [], ticketInterests: [] };
+        const videoUrls = new Map();
+        let selectedArtistId = "swaranjali";
+        const $ = (selector) => document.querySelector(selector);
+        const make = (tag, className, text) => {
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text !== undefined) node.textContent = text;
+          return node;
+        };
+        const setStatus = (id, text) => { $(id).textContent = text; };
+
+        function loadState() {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return;
+            const parsed = JSON.parse(saved);
+            if (!parsed || typeof parsed !== "object") return;
+            if (parsed.profile && typeof parsed.profile === "object") state.profile = { ...defaultProfile, ...parsed.profile };
+            if (Array.isArray(parsed.requests)) state.requests = parsed.requests.filter((item) => item && typeof item.id === "string");
+            if (Array.isArray(parsed.blockedDates)) state.blockedDates = parsed.blockedDates.filter((item) => item && typeof item.date === "string");
+            if (Array.isArray(parsed.followed)) state.followed = parsed.followed.filter((id) => demoArtists.some((artist) => artist.id === id));
+            if (Array.isArray(parsed.savedTracks)) state.savedTracks = parsed.savedTracks.filter((id) => typeof id === "string");
+            if (Array.isArray(parsed.memberships)) state.memberships = parsed.memberships.filter((item) => item && typeof item.artistId === "string");
+            if (Array.isArray(parsed.ticketInterests)) state.ticketInterests = parsed.ticketInterests.filter((id) => typeof id === "string");
+            if (typeof parsed.selectedArtistId === "string" && demoArtists.some((artist) => artist.id === parsed.selectedArtistId)) selectedArtistId = parsed.selectedArtistId;
+          } catch {
+            $("#storage-notice").textContent = "This browser could not load saved demo data. You can still try the workflow for this page session.";
+          }
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              profile: state.profile,
+              requests: state.requests,
+              blockedDates: state.blockedDates,
+              followed: state.followed,
+              savedTracks: state.savedTracks,
+              memberships: state.memberships,
+              ticketInterests: state.ticketInterests,
+              selectedArtistId
+            }));
+          } catch {
+            $("#storage-notice").textContent = "Browser storage is unavailable or full. Changes may last only until you close or refresh this page.";
+          }
+        }
+
+        function dateLabel(isoDate) {
+          if (!isoDate) return "Date not set";
+          const [year, month, day] = isoDate.split("-").map(Number);
+          return new Date(year, month - 1, day).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+        }
+
+        function statusClass(status) {
+          if (status === "Confirmed") return "confirmed";
+          if (status === "Quote sent" || status.startsWith("Accepted")) return "quoted";
+          if (status === "Declined" || status === "Cancelled") return "";
+          return "received";
+        }
+
+        function badge(text, className = "") {
+          return make("span", `status ${className}`.trim(), text);
+        }
+
+        function addFact(container, label, value) {
+          const item = make("div");
+          item.append(make("span", "", label), make("strong", "", value || "—"));
+          container.append(item);
+        }
+
+        function getArtist(artistId) {
+          return demoArtists.find((artist) => artist.id === artistId) || demoArtists[0];
+        }
+
+        function artistName(artist) {
+          return artist.id === "swaranjali" ? state.profile.name : artist.name;
+        }
+
+        function artistGenres(artist) {
+          return artist.id === "swaranjali"
+            ? state.profile.genres.split(",").map((genre) => genre.trim()).filter(Boolean)
+            : artist.genres;
+        }
+
+        function artistCity(artist) {
+          return artist.id === "swaranjali" ? state.profile.city : artist.city;
+        }
+
+        function followerCount(artist) {
+          return artist.followers + Number(state.followed.includes(artist.id));
+        }
+
+        function isFollowing(artistId) {
+          return state.followed.includes(artistId);
+        }
+
+        function toggleFollow(artistId) {
+          state.followed = isFollowing(artistId)
+            ? state.followed.filter((id) => id !== artistId)
+            : [...state.followed, artistId];
+          saveState();
+          renderFanPage();
+          renderProfile();
+        }
+
+        function isTrackSaved(trackId) {
+          return state.savedTracks.includes(trackId);
+        }
+
+        function toggleSavedTrack(trackId) {
+          state.savedTracks = isTrackSaved(trackId)
+            ? state.savedTracks.filter((id) => id !== trackId)
+            : [...state.savedTracks, trackId];
+          saveState();
+          renderFanPage();
+          setStatus("#fan-status", isTrackSaved(trackId) ? "Track saved to your fan page." : "Track removed from your saved list.");
+        }
+
+        async function playDemoPreview() {
+          try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) throw new Error("Audio preview is not supported in this browser.");
+            const context = new AudioContextClass();
+            await context.resume();
+            const notes = [261.63, 329.63, 392, 329.63];
+            notes.forEach((frequency, index) => {
+              const oscillator = context.createOscillator();
+              const gain = context.createGain();
+              const start = context.currentTime + index * 0.22;
+              oscillator.type = "sine";
+              oscillator.frequency.value = frequency;
+              gain.gain.setValueAtTime(0.0001, start);
+              gain.gain.exponentialRampToValueAtTime(0.055, start + 0.025);
+              gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+              oscillator.connect(gain);
+              gain.connect(context.destination);
+              oscillator.start(start);
+              oscillator.stop(start + 0.21);
+            });
+            window.setTimeout(() => context.close(), 1300);
+            setStatus("#fan-status", "Playing a short synthesized UI preview. This is not the artist's actual recording.");
+          } catch (error) {
+            setStatus("#fan-status", error instanceof Error ? error.message : "Could not play the demo preview.");
+          }
+        }
+
+        function renderFanArtists() {
+          const container = $("#fan-artist-list");
+          container.replaceChildren();
+          const genre = $("#fan-genre-filter").value.toLowerCase();
+          const city = $("#fan-city-filter").value.trim().toLowerCase();
+          const matches = demoArtists.filter((artist) => {
+            const genreMatches = !genre || artistGenres(artist).some((item) => item.toLowerCase() === genre);
+            const cityMatches = !city || artistCity(artist).toLowerCase().includes(city);
+            return genreMatches && cityMatches;
+          });
+          if (!matches.length) {
+            container.append(make("p", "tabs-help", "No artists match those filters. Try another style or city."));
+            return;
+          }
+          matches.forEach((artist) => {
+            const card = make("article", `artist-card${artist.id === selectedArtistId ? " selected" : ""}`);
+            card.append(make("h3", "", artistName(artist)), make("small", "", `${artist.kind} · ${artistCity(artist)}`));
+            card.append(make("p", "", artistGenres(artist).join(" · ")));
+            card.append(make("small", "", `${followerCount(artist).toLocaleString()} followers · ${artist.tracks.length} performance samples`));
+            const actions = make("div", "artist-card-actions");
+            const view = make("button", "btn secondary", "View profile");
+            view.type = "button";
+            view.addEventListener("click", () => {
+              selectedArtistId = artist.id;
+              saveState();
+              renderFanPage();
+            });
+            const follow = make("button", "btn", isFollowing(artist.id) ? "Following ✓" : "Follow");
+            follow.type = "button";
+            follow.addEventListener("click", () => toggleFollow(artist.id));
+            actions.append(view, follow);
+            card.append(actions);
+            container.append(card);
+          });
+        }
+
+        function renderArtistDetail() {
+          const artist = getArtist(selectedArtistId);
+          const container = $("#fan-artist-detail");
+          container.replaceChildren();
+          $("#artist-detail-title").textContent = artistName(artist);
+          $("#artist-detail-subtitle").textContent = `${artist.kind} · ${artistCity(artist)} · ${artistGenres(artist).join(" · ")}`;
+          const hero = make("div", "detail-hero");
+          const copy = make("div");
+          copy.append(badge(artist.kind === "Orchestra" ? "Live orchestra" : "Artist profile", "quoted"));
+          copy.append(make("h3", "", artistName(artist)));
+          copy.append(make("p", "", artist.id === "swaranjali" ? state.profile.bio : artist.bio));
+          const metrics = make("div", "detail-metrics");
+          metrics.append(make("span", "tag", `${followerCount(artist).toLocaleString()} followers`));
+          metrics.append(make("span", "tag", `${artistCity(artist)} · ${artist.languages}`));
+          metrics.append(make("span", "tag", `${artistGenres(artist).join(" · ")}`));
+          copy.append(metrics);
+          const actions = make("div", "artist-card-actions");
+          const follow = make("button", "btn", isFollowing(artist.id) ? "Following ✓" : "Follow artist");
+          follow.type = "button";
+          follow.addEventListener("click", () => toggleFollow(artist.id));
+          actions.append(follow);
+          if (artist.kind === "Orchestra") {
+            const book = make("button", "btn secondary", "Enquire about a family function");
+            book.type = "button";
+            book.addEventListener("click", () => {
+              selectedArtistId = artist.id;
+              saveState();
+              switchRole("customer");
+            });
+            actions.append(book);
+          }
+          copy.append(actions);
+          hero.append(copy);
+          container.append(hero);
+          const trackHeading = make("h3", "", "Performances & releases");
+          trackHeading.style.marginTop = "15px";
+          container.append(trackHeading);
+          const tracks = make("div", "track-list");
+          artist.tracks.forEach((track) => {
+            const trackId = `${artist.id}:${track.title}`;
+            const row = make("div", "track-row");
+            const details = make("div");
+            details.append(make("strong", "", track.title), make("small", "", `${track.genre} · ${track.duration} · sample item`));
+            const save = make("button", "link-button", isTrackSaved(trackId) ? "Saved ✓" : "Save");
+            save.type = "button";
+            save.addEventListener("click", () => toggleSavedTrack(trackId));
+            const preview = make("button", "link-button", "Play preview");
+            preview.type = "button";
+            preview.addEventListener("click", playDemoPreview);
+            const trackActions = make("div", "track-actions");
+            trackActions.append(preview, save);
+            row.append(details, trackActions);
+            tracks.append(row);
+          });
+          container.append(tracks);
+          if (artist.id === "swaranjali" && videoUrls.size) {
+            const uploadTitle = make("h3", "", "Local performance video previews");
+            uploadTitle.style.marginTop = "15px";
+            container.append(uploadTitle);
+            const uploads = make("div", "video-list");
+            videoUrls.forEach((video) => {
+              const item = make("article", "video-item");
+              item.append(make("strong", "", video.title), badge(video.genre, "quoted"));
+              const player = document.createElement("video");
+              player.controls = true;
+              player.preload = "metadata";
+              player.src = video.url;
+              item.append(player, make("small", "", "This browser session only; not publicly uploaded."));
+              uploads.append(item);
+            });
+            container.append(uploads);
+          }
+        }
+
+        function renderFanSidebar() {
+          const stats = $("#fan-stats");
+          stats.replaceChildren();
+          [[state.followed.length, "Artists followed"], [state.savedTracks.length, "Tracks saved"], [state.ticketInterests.length, "Event interests"]].forEach(([value, label]) => {
+            const item = make("div", "fan-stat");
+            item.append(make("span", "", label), make("strong", "", String(value)));
+            stats.append(item);
+          });
+          const following = $("#fan-following");
+          following.replaceChildren();
+          const followedArtists = demoArtists.filter((artist) => isFollowing(artist.id));
+          if (!followedArtists.length) following.append(make("small", "tabs-help", "Follow an artist to add them to your fan page."));
+          followedArtists.forEach((artist) => {
+            const row = make("div", "follow-row");
+            row.append(make("span", "", `${artistName(artist)} · ${followerCount(artist).toLocaleString()} followers`));
+            following.append(row);
+          });
+          const saved = $("#fan-saved-tracks");
+          saved.replaceChildren();
+          if (!state.savedTracks.length) saved.append(make("small", "tabs-help", "Save a performance from an artist page to keep it here."));
+          state.savedTracks.forEach((trackId) => {
+            const [artistId, ...trackParts] = trackId.split(":");
+            const trackTitle = trackParts.join(":");
+            const artist = getArtist(artistId);
+            const row = make("div", "follow-row");
+            row.append(make("span", "", `${trackTitle} · ${artistName(artist)}`));
+            const remove = make("button", "link-button", "Remove");
+            remove.type = "button";
+            remove.addEventListener("click", () => toggleSavedTrack(trackId));
+            row.append(remove);
+            saved.append(row);
+          });
+        }
+
+        function renderFanEvents() {
+          const events = [
+            { id: "swaranjali-wedding-expo", artistId: "swaranjali", name: "Folk & Melody Live", city: "Chennai", date: "2027-01-23", venue: "Kalai Arangam" },
+            { id: "aanya-rooftop", artistId: "aanya", name: "After the Rain · Live", city: "Bengaluru", date: "2027-02-06", venue: "Terrace Sessions" },
+            { id: "kaveri-spring", artistId: "kaveri", name: "River Song Gathering", city: "Bengaluru", date: "2027-02-20", venue: "Open Courtyard" },
+            { id: "northstar-small-hours", artistId: "northstar", name: "Small Hours Tour", city: "Mumbai", date: "2027-03-05", venue: "The Listening Room" }
+          ];
+          const container = $("#fan-events");
+          container.replaceChildren();
+          events.forEach((event) => {
+            const artist = getArtist(event.artistId);
+            const card = make("article", "request-item");
+            const head = make("div", "request-head");
+            head.append(make("strong", "", event.name), badge(dateLabel(event.date), "quoted"));
+            card.append(head, make("p", "", `${artistName(artist)} · ${event.venue} · ${event.city}`));
+            const interested = state.ticketInterests.includes(event.id);
+            addRequestAction(card, interested ? "Interested ✓" : "I'm interested", () => {
+              state.ticketInterests = interested ? state.ticketInterests.filter((id) => id !== event.id) : [...state.ticketInterests, event.id];
+              saveState();
+              renderFanPage();
+              setStatus("#fan-status", interested ? "Removed from your demo event interests." : "Event added to your demo interests. No ticket was purchased.");
+            }, interested ? "secondary" : "primary");
+            container.append(card);
+          });
+        }
+
+        function renderMemberships() {
+          const container = $("#fan-memberships");
+          container.replaceChildren();
+          const artist = getArtist(selectedArtistId);
+          [["Supporter", "₹199 / month", "Early listening and a supporter badge"], ["Insider", "₹499 / month", "Exclusive drops and artist updates"], ["Inner Circle", "₹999 / month", "Presale interest and private sessions"]].forEach(([tier, price, perks]) => {
+            const card = make("div", "membership-card");
+            const active = state.memberships.some((membership) => membership.artistId === artist.id && membership.tier === tier);
+            card.append(make("strong", "", `${tier} · ${price}`), make("small", "", perks));
+            const button = make("button", `btn ${active ? "secondary" : ""}`.trim(), active ? "Supported ✓" : "Support in demo");
+            button.type = "button";
+            button.addEventListener("click", () => {
+              state.memberships = state.memberships.filter((membership) => !(membership.artistId === artist.id && membership.tier === tier));
+              if (!active) state.memberships.push({ artistId: artist.id, tier, createdAt: new Date().toISOString() });
+              saveState();
+              renderFanPage();
+              setStatus("#fan-status", active ? "Demo support removed. No payment was made." : `Demo support recorded for ${artistName(artist)}. No payment was made.`);
+            });
+            card.append(button);
+            container.append(card);
+          });
+        }
+
+        function renderArtistSummary() {
+          const artist = getArtist("swaranjali");
+          const container = $("#artist-summary");
+          container.replaceChildren();
+          const values = [
+            [followerCount(artist).toLocaleString(), "Followers"],
+            [state.savedTracks.filter((id) => id.startsWith("swaranjali:")).length.toLocaleString(), "Fan saves"],
+            [state.requests.filter((request) => request.artistId === "swaranjali" && !["Declined", "Cancelled"].includes(request.status)).length.toLocaleString(), "Active enquiries"]
+          ];
+          values.forEach(([value, label]) => {
+            const item = make("div", "fan-stat");
+            item.append(make("span", "", label), make("strong", "", value));
+            container.append(item);
+          });
+        }
+
+        function renderFanPage() {
+          renderFanArtists();
+          renderArtistDetail();
+          renderFanSidebar();
+          renderFanEvents();
+          renderMemberships();
+          renderArtistSummary();
+        }
+
+        function renderProfile() {
+          const artist = getArtist(selectedArtistId);
+          const profile = state.profile;
+          const preview = $("#customer-profile");
+          preview.replaceChildren();
+          const selectedGenre = $("#genre-filter").value.toLowerCase();
+          const cityQuery = $("#city-filter").value.trim().toLowerCase();
+          const genreMatch = !selectedGenre || artistGenres(artist).some((genre) => genre.toLowerCase() === selectedGenre);
+          const cityMatch = !cityQuery || `${artistCity(artist)} ${artist.id === "swaranjali" ? profile.travel : artistCity(artist)}`.toLowerCase().includes(cityQuery);
+          const profileMatches = genreMatch && cityMatch;
+          preview.style.display = profileMatches ? "flex" : "none";
+          $("#customer-videos").style.display = profileMatches ? "grid" : "none";
+          setStatus("#browse-status", profileMatches ? `Showing ${artistName(artist)}. Use Fan view to browse individual artist profiles.` : "This performer does not match both filters. Try another style or city.");
+          if (!profileMatches) {
+            preview.append(make("p", "tabs-help", "No matching orchestra found."));
+            return;
+          }
+          preview.append(badge(`${artist.kind} profile · sample`, "confirmed"), make("h3", "", artistName(artist)));
+          preview.append(make("p", "", artist.id === "swaranjali" ? `${profile.bio} ${profile.city}-based; ${profile.travel}.` : `${artist.bio} ${artist.city}-based.`));
+          const genres = make("div", "genres");
+          artistGenres(artist).forEach((genre) => genres.append(make("span", "tag", genre)));
+          preview.append(genres);
+          const facts = make("div", "request-facts");
+          addFact(facts, artist.kind === "Orchestra" ? "Ensemble" : "Performer type", artist.kind === "Orchestra" ? profile.ensemble : artist.kind);
+          addFact(facts, "Languages", artist.id === "swaranjali" ? profile.languages : artist.languages);
+          addFact(facts, "Set options", artist.id === "swaranjali" ? profile.sets : `${artist.tracks.length} performance samples`);
+          addFact(facts, "Followers", followerCount(artist).toLocaleString());
+          if (artist.kind === "Orchestra") addFact(facts, "Starting package", profile.startingPrice ? `₹${Number(profile.startingPrice).toLocaleString("en-IN")}+` : "Quote on request");
+          preview.append(facts);
+          if (artist.kind === "Orchestra" && profile.equipment) preview.append(make("small", "", `Equipment: ${profile.equipment}`));
+          renderVideos();
+        }
+
+        function fillProfileForm() {
+          const form = $("#profile-form");
+          Object.entries(state.profile).forEach(([name, value]) => {
+            const field = form.elements.namedItem(name);
+            if (field) field.value = value;
+          });
+        }
+
+        function renderVideos() {
+          const artistList = $("#artist-videos");
+          const customerList = $("#customer-videos");
+          artistList.replaceChildren();
+          customerList.replaceChildren();
+          if (!videoUrls.size) {
+            customerList.append(make("p", "tabs-help", "No performance videos added in this session. Switch to Orchestra view to add a local video sample."));
+            artistList.append(make("p", "tabs-help", "No video previews yet."));
+            return;
+          }
+          videoUrls.forEach((video, id) => {
+            for (const [container, isArtist] of [[artistList, true], [customerList, false]]) {
+              const card = make("article", "video-item");
+              const header = make("div", "video-item-top");
+              header.append(make("strong", "", video.title), badge(video.genre, "quoted"));
+              const player = document.createElement("video");
+              player.controls = true;
+              player.preload = "metadata";
+              player.src = video.url;
+              player.setAttribute("aria-label", `${video.genre} performance sample: ${video.title}`);
+              card.append(header, player, make("small", "", `${video.fileName} · browser-only preview`));
+              if (isArtist) {
+                const remove = make("button", "link-button", "Remove sample");
+                remove.type = "button";
+                remove.addEventListener("click", () => {
+                  URL.revokeObjectURL(video.url);
+                  videoUrls.delete(id);
+                  renderVideos();
+                });
+                card.append(remove);
+              }
+              container.append(card);
+            }
+          });
+        }
+
+        function renderAvailability() {
+          const container = $("#availability-list");
+          container.replaceChildren();
+          if (!state.blockedDates.length) {
+            container.append(make("span", "tabs-help", "No unavailable dates set."));
+            return;
+          }
+          state.blockedDates.forEach((block) => {
+            const chip = badge(`${dateLabel(block.date)} · ${block.reason}`);
+            const remove = make("button", "link-button", "Make available");
+            remove.type = "button";
+            remove.addEventListener("click", () => {
+              state.blockedDates = state.blockedDates.filter((item) => item.date !== block.date);
+              saveState();
+              renderAll();
+              setStatus("#artist-status", `${dateLabel(block.date)} is now marked available in the demo.`);
+            });
+            chip.append(remove);
+            container.append(chip);
+          });
+        }
+
+        function addRequestAction(container, label, action, variant = "secondary") {
+          const button = make("button", `btn ${variant}`.trim(), label);
+          button.type = "button";
+          button.addEventListener("click", action);
+          container.append(button);
+        }
+
+        function renderThread(request, card) {
+          if (request.messages?.length) {
+            const thread = make("div", "thread");
+            request.messages.forEach((message) => thread.append(make("p", "", `${message.from}: ${message.text}`)));
+            card.append(thread);
+          }
+          const form = make("form", "thread-form");
+          const input = document.createElement("input");
+          input.name = "message";
+          input.required = true;
+          input.maxLength = 500;
+          input.placeholder = "Ask a question or share an update";
+          input.setAttribute("aria-label", "Message");
+          const send = make("button", "btn secondary", "Send message");
+          send.type = "submit";
+          form.append(input, send);
+          form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const text = input.value.trim();
+            if (!text) return;
+            request.messages = request.messages || [];
+            request.messages.push({ from: $("#demo-role").value === "artist" ? "Orchestra" : "Customer", text, createdAt: new Date().toISOString() });
+            saveState();
+            renderAll();
+          });
+          card.append(form);
+        }
+
+        function updateRequest(request, changes, message) {
+          Object.assign(request, changes);
+          request.history = request.history || [];
+          request.history.push({ status: request.status, at: new Date().toISOString() });
+          saveState();
+          renderAll();
+          if (message) setStatus($("#demo-role").value === "artist" ? "#artist-status" : "#enquiry-status", message);
+        }
+
+        function renderQuoteForm(request, card) {
+          const form = make("form", "quote-form");
+          form.dataset.requestId = request.id;
+          const amountLabel = make("label", "", "Package quote (₹)");
+          const amount = document.createElement("input");
+          amount.name = "amount";
+          amount.type = "number";
+          amount.min = "1";
+          amount.required = true;
+          amount.placeholder = "85000";
+          amountLabel.append(amount);
+          const includeLabel = make("label", "wide", "What is included?");
+          const includes = document.createElement("textarea");
+          includes.name = "includes";
+          includes.required = true;
+          includes.maxLength = 1000;
+          includes.placeholder = "Musicians, performance duration, sound, travel, setup...";
+          includeLabel.append(includes);
+          const termsLabel = make("label", "wide", "Payment and cancellation notes");
+          const terms = document.createElement("textarea");
+          terms.name = "terms";
+          terms.maxLength = 1000;
+          terms.placeholder = "Indicative terms only; agree final terms directly.";
+          termsLabel.append(terms);
+          const actions = make("div", "form-actions");
+          const submit = make("button", "btn", "Send quote");
+          submit.type = "submit";
+          actions.append(submit);
+          form.append(amountLabel, includeLabel, termsLabel, actions);
+          form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const quoteAmount = Number(amount.value);
+            if (!Number.isFinite(quoteAmount) || quoteAmount <= 0) return;
+            updateRequest(request, {
+              status: "Quote sent",
+              quote: { amount: quoteAmount, includes: includes.value.trim(), terms: terms.value.trim(), sentAt: new Date().toISOString() }
+            }, "Quote sent to the customer in this demo.");
+          });
+          card.append(form);
+        }
+
+        function renderRequests() {
+          const artistList = $("#artist-requests");
+          const customerList = $("#customer-requests");
+          artistList.replaceChildren();
+          customerList.replaceChildren();
+          if (!state.requests.length) {
+            artistList.append(make("p", "tabs-help", "No enquiries yet. Submit one from Customer view to see it here."));
+            customerList.append(make("p", "tabs-help", "Your enquiries and orchestra quotes will appear here."));
+            return;
+          }
+          state.requests.forEach((request) => {
+            for (const [container, isArtist] of [[artistList, true], [customerList, false]]) {
+              const card = make("article", "request-item");
+              const header = make("div", "request-head");
+              const title = make("div");
+              const requestArtist = getArtist(request.artistId);
+              title.append(make("strong", "", isArtist ? `${request.customerName} · ${request.eventType}` : `${artistName(requestArtist)} · ${request.eventType}`));
+              title.append(make("small", "", `${dateLabel(request.eventDate)} · ${request.city} · sent ${new Date(request.createdAt).toLocaleString()}`));
+              header.append(title, badge(request.status, statusClass(request.status)));
+              card.append(header);
+              const facts = make("div", "request-facts");
+              addFact(facts, "Guests", String(request.guestCount));
+              addFact(facts, "Music", request.musicPreference);
+              addFact(facts, "Duration", request.duration);
+              addFact(facts, "Budget", request.budget);
+              if (isArtist) addFact(facts, "Contact", `${request.phone}${request.email ? ` · ${request.email}` : ""}`);
+              card.append(facts);
+              if (request.notes) card.append(make("p", "", `Event notes: ${request.notes}`));
+              if (request.quote) {
+                const quote = make("div", "demo-notice");
+                const price = make("strong", "", `Quote: ₹${Number(request.quote.amount).toLocaleString("en-IN")}`);
+                quote.append(price, make("p", "", `${request.quote.includes}${request.quote.terms ? ` Terms: ${request.quote.terms}` : ""}`));
+                card.append(quote);
+              }
+              const actions = make("div", "request-actions");
+              if (isArtist && ["Enquiry received", "Changes requested"].includes(request.status)) {
+                addRequestAction(actions, "Send quote", () => {
+                  const existing = card.querySelector(".quote-form");
+                  if (existing) { existing.remove(); return; }
+                  renderQuoteForm(request, card);
+                }, "primary");
+                addRequestAction(actions, "Decline", () => {
+                  if (window.confirm("Decline this demo enquiry?")) updateRequest(request, { status: "Declined" }, "Enquiry declined.");
+                }, "quiet");
+              }
+              if (!isArtist && request.status === "Quote sent") {
+                addRequestAction(actions, "Accept quote", () => {
+                  if (window.confirm("Accept this indicative demo quote? This does not book the date or take payment.")) updateRequest(request, { status: "Accepted · awaiting final confirmation" }, "Quote accepted in the demo. No date or payment is confirmed.");
+                }, "primary");
+                addRequestAction(actions, "Request changes", () => {
+                  const note = window.prompt("What would you like the orchestra to revise? This note is shared in the demo thread.");
+                  if (note?.trim()) {
+                    request.messages = request.messages || [];
+                    request.messages.push({ from: "Customer", text: `Quote changes requested: ${note.trim()}`, createdAt: new Date().toISOString() });
+                    updateRequest(request, { status: "Changes requested" }, "Revision request sent to the orchestra.");
+                  }
+                });
+              }
+              if (isArtist && request.status.startsWith("Accepted")) {
+                addRequestAction(actions, "Confirm booking date", () => {
+                  if (state.blockedDates.some((block) => block.date === request.eventDate)) {
+                    window.alert("This date is now marked unavailable. Discuss another date with the customer.");
+                    return;
+                  }
+                  if (state.requests.some((other) => other.id !== request.id && other.eventDate === request.eventDate && other.status === "Confirmed")) {
+                    window.alert("Another demo booking is already confirmed for this date.");
+                    return;
+                  }
+                  if (window.confirm("Confirm this demo date? This only records the prototype state; no contract or payment is created.")) {
+                    updateRequest(request, { status: "Confirmed" }, "Booking marked confirmed in the demo.");
+                  }
+                }, "primary");
+              }
+              if (!isArtist && request.status === "Accepted · awaiting final confirmation") {
+                card.append(make("p", "tabs-help", "You accepted the quote. The orchestra still needs to confirm availability. Final terms are agreed outside this demo."));
+              }
+              if (request.status === "Confirmed") card.append(make("p", "tabs-help", "Demo confirmation only. Arrange the real contract, schedule and payment directly."));
+              if (actions.childElementCount) card.append(actions);
+              renderThread(request, card);
+              container.append(card);
+            }
+          });
+        }
+
+        function renderAll() {
+          renderProfile();
+          renderAvailability();
+          renderRequests();
+          renderFanPage();
+          refreshDateRules();
+        }
+
+        function refreshDateRules() {
+          const today = new Date();
+          const min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+          const dateField = $("#enquiry-form").elements.namedItem("eventDate");
+          const blockField = $("#availability-form").elements.namedItem("date");
+          dateField.min = min;
+          blockField.min = min;
+          const submit = $("#enquiry-form").querySelector('button[type="submit"]');
+          submit.disabled = Boolean(dateField.value && state.blockedDates.some((block) => block.date === dateField.value));
+          dateField.setCustomValidity(submit.disabled ? "The orchestra has marked this date unavailable in the demo." : "");
+        }
+
+        function switchRole(role) {
+          $("#demo-role").value = role;
+          document.querySelectorAll(".demo-view").forEach((view) => view.classList.toggle("active", view.dataset.view === role));
+          document.querySelectorAll("[data-role-button]").forEach((button) => button.classList.toggle("secondary", button.dataset.roleButton !== role));
+          if (role === "customer") renderProfile();
+        }
+
+        loadState();
+        fillProfileForm();
+        renderAll();
+        switchRole("fan");
+        $("#demo-role").addEventListener("change", (event) => switchRole(event.target.value));
+        document.querySelectorAll("[data-role-button]").forEach((button) => button.addEventListener("click", () => switchRole(button.dataset.roleButton)));
+        $("#genre-filter").addEventListener("change", renderProfile);
+        $("#city-filter").addEventListener("input", renderProfile);
+        $("#fan-genre-filter").addEventListener("change", renderFanArtists);
+        $("#fan-city-filter").addEventListener("input", renderFanArtists);
+        $("#open-public-profile").addEventListener("click", () => {
+          selectedArtistId = "swaranjali";
+          saveState();
+          switchRole("fan");
+          renderFanPage();
+        });
+        $("#reset-demo").addEventListener("click", () => {
+          if (!window.confirm("Reset this browser's profile, fan follows, saved tracks, support, event interests, enquiries, messages and availability?")) return;
+          Object.assign(state, { profile: { ...defaultProfile }, requests: [], blockedDates: [], followed: [], savedTracks: [], memberships: [], ticketInterests: [] });
+          selectedArtistId = "swaranjali";
+          videoUrls.forEach((video) => URL.revokeObjectURL(video.url));
+          videoUrls.clear();
+          $("#genre-filter").value = "";
+          $("#city-filter").value = "";
+          $("#fan-genre-filter").value = "";
+          $("#fan-city-filter").value = "";
+          fillProfileForm();
+          saveState();
+          renderAll();
+          setStatus("#profile-status", "Demo data reset in this browser.");
+        });
+
+        $("#profile-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          for (const key of Object.keys(defaultProfile)) state.profile[key] = String(data.get(key) || "").trim();
+          saveState();
+          renderAll();
+          setStatus("#profile-status", "Orchestra profile saved in this browser.");
+        });
+
+        $("#video-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const file = form.elements.namedItem("video").files[0];
+          if (!file) return;
+          if (!file.type.startsWith("video/")) {
+            setStatus("#video-status", "Choose a video file to add a performance sample.");
+            return;
+          }
+          if (file.size > 100 * 1024 * 1024) {
+            setStatus("#video-status", "This prototype supports local previews up to 100 MB.");
+            return;
+          }
+          const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+          const url = URL.createObjectURL(file);
+          videoUrls.set(id, { title: file.name.replace(/\.[^.]+$/, ""), fileName: file.name, genre: form.elements.namedItem("genre").value, url });
+          renderVideos();
+          form.reset();
+          setStatus("#video-status", "Video preview added for this browser session; it has not been uploaded.");
+        });
+
+        $("#enquiry-form").elements.namedItem("eventDate").addEventListener("input", refreshDateRules);
+        $("#enquiry-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          if (!form.reportValidity()) return;
+          const data = new FormData(form);
+          const eventDate = String(data.get("eventDate"));
+          if (state.blockedDates.some((block) => block.date === eventDate)) {
+            setStatus("#enquiry-status", "That date is marked unavailable. Please choose another date.");
+            return;
+          }
+          const request = {
+            id: `request-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            artistId: selectedArtistId,
+            customerName: String(data.get("customerName")).trim(),
+            phone: String(data.get("phone")).trim(),
+            email: String(data.get("email")).trim(),
+            eventType: String(data.get("eventType")),
+            eventDate,
+            city: String(data.get("city")).trim(),
+            guestCount: Math.max(1, Number(data.get("guestCount")) || 1),
+            musicPreference: String(data.get("musicPreference")),
+            duration: String(data.get("duration")),
+            budget: String(data.get("budget")),
+            notes: String(data.get("notes")).trim(),
+            status: "Enquiry received",
+            quote: null,
+            messages: [],
+            history: [{ status: "Enquiry received", at: new Date().toISOString() }],
+            createdAt: new Date().toISOString()
+          };
+          state.requests.unshift(request);
+          saveState();
+          renderAll();
+          form.reset();
+          setStatus("#enquiry-status", "Enquiry sent. Switch to Orchestra view to review it; no date has been reserved.");
+        });
+
+        $("#availability-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const date = String(data.get("date"));
+          if (!date) return;
+          if (state.requests.some((request) => request.eventDate === date && ["Accepted · awaiting final confirmation", "Confirmed"].includes(request.status))) {
+            setStatus("#artist-status", "A request has already been accepted for that date. Resolve it before blocking the date.");
+            return;
+          }
+          if (!state.blockedDates.some((block) => block.date === date)) {
+            state.blockedDates.push({ date, reason: String(data.get("reason")) });
+            saveState();
+            renderAll();
+            setStatus("#artist-status", `${dateLabel(date)} marked unavailable. New enquiries for this date are blocked in the demo.`);
+          }
+          event.currentTarget.reset();
+        });
+
+        $("#enquiry-form").elements.namedItem("eventDate").addEventListener("change", () => {
+          const date = $("#enquiry-form").elements.namedItem("eventDate").value;
+          if (state.blockedDates.some((block) => block.date === date)) setStatus("#enquiry-status", "This date is marked unavailable by the orchestra.");
+          refreshDateRules();
+        });
+
+        window.addEventListener("beforeunload", () => {
+          videoUrls.forEach((video) => URL.revokeObjectURL(video.url));
+        });
+      })();
+    </script>
+</body>
+</html>

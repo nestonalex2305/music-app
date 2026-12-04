@@ -5,6 +5,413 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  schemas  = ["music"]
 }
 
-// Models are added with each feature, starting with User for login.
+enum AccountRole {
+  FAN
+  ARTIST
+  EVENT_BOOKER
+  ADMIN
+
+  @@schema("music")
+}
+
+enum OrchestraRole {
+  OWNER
+  MANAGER
+  MEMBER
+  VIEWER
+
+  @@schema("music")
+}
+
+enum PerformanceStatus {
+  DRAFT
+  PUBLISHED
+
+  @@schema("music")
+}
+
+enum ReleaseStatus {
+  DRAFT
+  PUBLISHED
+
+  @@schema("music")
+}
+
+enum QuoteStatus {
+  SENT
+  ACCEPTED
+  REPLACED
+  WITHDRAWN
+
+  @@schema("music")
+}
+
+enum BookingStatus {
+  ENQUIRY_RECEIVED
+  MORE_DETAILS_REQUESTED
+  QUOTE_SENT
+  CHANGES_REQUESTED
+  AWAITING_CONFIRMATION
+  CONFIRMED
+  DECLINED
+  CANCELLED
+  EVENT_COMPLETED
+
+  @@schema("music")
+}
+
+enum AvailabilityKind {
+  UNAVAILABLE
+  CONFIRMED_BOOKING
+
+  @@schema("music")
+}
+
+model User {
+  id                   String               @id @default(uuid()) @db.Uuid
+  email                String               @unique @db.VarChar(320)
+  displayName          String               @db.VarChar(120)
+  passwordHash         String               @db.VarChar(255)
+  createdAt            DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime             @updatedAt @db.Timestamptz(3)
+  sessions             Session[]
+  roleGrants           RoleGrant[]
+  artistProfiles       ArtistProfile[]
+  orchestraMemberships OrchestraMember[]
+  artistFollows        ArtistFollower[]
+  orchestraFollows     OrchestraFollower[]
+  orchestraShortlists  OrchestraShortlist[]
+  savedTracks          SavedTrack[]
+  bookingRequests      BookingRequest[]     @relation("BookingCustomer")
+  sentQuotes           BookingQuote[]       @relation("QuoteCreator")
+  bookingStatusEvents  BookingStatusEvent[]
+
+  @@map("users")
+  @@schema("music")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  userId    String   @db.Uuid
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("sessions")
+  @@schema("music")
+}
+
+model RoleGrant {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @db.Uuid
+  role      AccountRole
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@map("role_grants")
+  @@schema("music")
+}
+
+model ArtistProfile {
+  id                   String            @id @default(uuid()) @db.Uuid
+  ownerId              String            @db.Uuid
+  slug                 String            @unique @db.VarChar(100)
+  headline              String @default("") @db.VarChar(160)
+  imageUrl              String @default("") @db.VarChar(2000)
+  coverUrl              String @default("") @db.VarChar(2000)
+  displayName          String            @db.VarChar(160)
+  bio                  String            @default("") @db.VarChar(3000)
+  city                 String            @default("") @db.VarChar(120)
+  country              String            @default("India") @db.VarChar(80)
+  genres               String[]          @default([])
+  languages            String[]          @default([])
+  isPublished          Boolean           @default(false)
+  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime          @updatedAt @db.Timestamptz(3)
+  owner                User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  performances         Performance[]
+  releases             MusicRelease[]
+  followers            ArtistFollower[]
+  orchestraMemberships OrchestraMember[]
+
+  @@index([isPublished, city])
+  @@map("artist_profiles")
+  @@schema("music")
+}
+
+model OrchestraProfile {
+  id                 String               @id @default(uuid()) @db.Uuid
+  headline            String @default("") @db.VarChar(160)
+  imageUrl            String @default("") @db.VarChar(2000)
+  coverUrl            String @default("") @db.VarChar(2000)
+  slug               String               @unique @db.VarChar(100)
+  displayName        String               @db.VarChar(160)
+  bio                String               @default("") @db.VarChar(3000)
+  city               String               @default("") @db.VarChar(120)
+  country            String               @default("India") @db.VarChar(80)
+  travelArea         String               @default("") @db.VarChar(500)
+  genres             String[]             @default([])
+  languages          String[]             @default([])
+  ensembleSize       String               @default("") @db.VarChar(120)
+  startingPriceMinor Int?
+  currency           String               @default("INR") @db.Char(3)
+  isPublished        Boolean              @default(false)
+  createdAt          DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @db.Timestamptz(3)
+  members            OrchestraMember[]
+  performances       Performance[]
+  servicePackages    ServicePackage[]
+  availabilitySlots  AvailabilitySlot[]
+  followers          OrchestraFollower[]
+  shortlistedBy      OrchestraShortlist[]
+  bookingRequests    BookingRequest[]
+
+  @@index([isPublished, city])
+  @@map("orchestra_profiles")
+  @@schema("music")
+}
+
+model OrchestraMember {
+  id                 String           @id @default(uuid()) @db.Uuid
+  userId             String           @db.Uuid
+  orchestraProfileId String           @db.Uuid
+  artistProfileId    String?          @db.Uuid
+  role               OrchestraRole    @default(MEMBER)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orchestraProfile   OrchestraProfile @relation(fields: [orchestraProfileId], references: [id], onDelete: Cascade)
+  artistProfile      ArtistProfile?   @relation(fields: [artistProfileId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, orchestraProfileId])
+  @@index([orchestraProfileId, role])
+  @@map("orchestra_members")
+  @@schema("music")
+}
+
+model MediaAsset {
+  id          String       @id @default(uuid()) @db.Uuid
+  provider    String       @default("external") @db.VarChar(40)
+  storageKey  String?      @db.VarChar(500)
+  publicUrl   String?      @db.VarChar(2000)
+  mimeType    String?      @db.VarChar(120)
+  sizeBytes   BigInt?
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  performance Performance?
+
+  @@map("media_assets")
+  @@schema("music")
+}
+
+model Performance {
+  id                 String            @id @default(uuid()) @db.Uuid
+  artistProfileId    String?           @db.Uuid
+  orchestraProfileId String?           @db.Uuid
+  mediaAssetId       String?           @unique @db.Uuid
+  title              String            @db.VarChar(180)
+  description        String            @default("") @db.VarChar(2000)
+  genre              String            @default("") @db.VarChar(100)
+  status             PerformanceStatus @default(DRAFT)
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+  artistProfile      ArtistProfile?    @relation(fields: [artistProfileId], references: [id], onDelete: Cascade)
+  orchestraProfile   OrchestraProfile? @relation(fields: [orchestraProfileId], references: [id], onDelete: Cascade)
+  mediaAsset         MediaAsset?       @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+
+  @@index([artistProfileId, status])
+  @@index([orchestraProfileId, status])
+  @@map("performances")
+  @@schema("music")
+}
+
+model MusicRelease {
+  id              String        @id @default(uuid()) @db.Uuid
+  artistProfileId String        @db.Uuid
+  title           String        @db.VarChar(180)
+  releaseType     String        @default("SINGLE") @db.VarChar(40)
+  releaseDate     DateTime?     @db.Date
+  status          ReleaseStatus @default(DRAFT)
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  artistProfile   ArtistProfile @relation(fields: [artistProfileId], references: [id], onDelete: Cascade)
+  tracks          MusicTrack[]
+
+  @@index([artistProfileId, status])
+  @@map("music_releases")
+  @@schema("music")
+}
+
+model MusicTrack {
+  id          String       @id @default(uuid()) @db.Uuid
+  releaseId   String       @db.Uuid
+  title       String       @db.VarChar(180)
+  durationSec Int?
+  audioUrl    String?      @db.VarChar(2000)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  release     MusicRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  savedBy     SavedTrack[]
+
+  @@index([releaseId])
+  @@map("music_tracks")
+  @@schema("music")
+}
+
+model ArtistFollower {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @db.Uuid
+  artistProfileId String        @db.Uuid
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artistProfile   ArtistProfile @relation(fields: [artistProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, artistProfileId])
+  @@index([artistProfileId])
+  @@map("artist_followers")
+  @@schema("music")
+}
+
+model OrchestraFollower {
+  id                 String           @id @default(uuid()) @db.Uuid
+  userId             String           @db.Uuid
+  orchestraProfileId String           @db.Uuid
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orchestraProfile   OrchestraProfile @relation(fields: [orchestraProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, orchestraProfileId])
+  @@index([orchestraProfileId])
+  @@map("orchestra_followers")
+  @@schema("music")
+}
+
+model OrchestraShortlist {
+  id                 String           @id @default(uuid()) @db.Uuid
+  userId             String           @db.Uuid
+  orchestraProfileId String           @db.Uuid
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orchestraProfile   OrchestraProfile @relation(fields: [orchestraProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, orchestraProfileId])
+  @@index([userId, createdAt])
+  @@map("orchestra_shortlists")
+  @@schema("music")
+}
+
+model SavedTrack {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @db.Uuid
+  trackId   String     @db.Uuid
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track     MusicTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, trackId])
+  @@index([userId, createdAt])
+  @@map("saved_tracks")
+  @@schema("music")
+}
+
+model ServicePackage {
+  id                 String           @id @default(uuid()) @db.Uuid
+  orchestraProfileId String           @db.Uuid
+  name               String           @db.VarChar(160)
+  description        String           @default("") @db.VarChar(2000)
+  priceMinor         Int?
+  currency           String           @default("INR") @db.Char(3)
+  durationMinutes    Int?
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  orchestraProfile   OrchestraProfile @relation(fields: [orchestraProfileId], references: [id], onDelete: Cascade)
+
+  @@index([orchestraProfileId])
+  @@map("service_packages")
+  @@schema("music")
+}
+
+model BookingRequest {
+  id                 String               @id @default(uuid()) @db.Uuid
+  customerId         String               @db.Uuid
+  orchestraProfileId String               @db.Uuid
+  contactName        String               @db.VarChar(120)
+  customerPhone      String               @db.VarChar(40)
+  eventType          String               @db.VarChar(80)
+  eventDate          DateTime             @db.Date
+  city               String               @db.VarChar(120)
+  guestCount         Int
+  musicPreference    String               @default("") @db.VarChar(300)
+  durationMinutes    Int?
+  budgetMinor        Int?
+  currency           String               @default("INR") @db.Char(3)
+  notes              String               @default("") @db.VarChar(3000)
+  status             BookingStatus        @default(ENQUIRY_RECEIVED)
+  createdAt          DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @db.Timestamptz(3)
+  customer           User                 @relation("BookingCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  orchestraProfile   OrchestraProfile     @relation(fields: [orchestraProfileId], references: [id], onDelete: Restrict)
+  quotes             BookingQuote[]
+  history            BookingStatusEvent[]
+  availabilitySlot   AvailabilitySlot?
+
+  @@index([customerId, createdAt])
+  @@index([orchestraProfileId, eventDate, status])
+  @@map("booking_requests")
+  @@schema("music")
+}
+
+model BookingQuote {
+  id                String         @id @default(uuid()) @db.Uuid
+  bookingRequestId  String         @db.Uuid
+  createdById       String         @db.Uuid
+  revision          Int
+  amountMinor       Int
+  currency          String         @default("INR") @db.Char(3)
+  inclusions        String         @db.VarChar(3000)
+  exclusions        String         @default("") @db.VarChar(3000)
+  paymentTerms      String         @default("") @db.VarChar(2000)
+  cancellationTerms String         @default("") @db.VarChar(2000)
+  status            QuoteStatus    @default(SENT)
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  bookingRequest    BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Cascade)
+  createdBy         User           @relation("QuoteCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([bookingRequestId, revision])
+  @@index([bookingRequestId, createdAt])
+  @@map("booking_quotes")
+  @@schema("music")
+}
+
+model BookingStatusEvent {
+  id               String         @id @default(uuid()) @db.Uuid
+  bookingRequestId String         @db.Uuid
+  actorUserId      String         @db.Uuid
+  status           BookingStatus
+  note             String         @default("") @db.VarChar(1000)
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  bookingRequest   BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Cascade)
+  actor            User           @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([bookingRequestId, createdAt])
+  @@map("booking_status_events")
+  @@schema("music")
+}
+
+model AvailabilitySlot {
+  id                 String           @id @default(uuid()) @db.Uuid
+  orchestraProfileId String           @db.Uuid
+  bookingRequestId   String?          @unique @db.Uuid
+  date               DateTime         @db.Date
+  kind               AvailabilityKind
+  reason             String           @default("") @db.VarChar(500)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  orchestraProfile   OrchestraProfile @relation(fields: [orchestraProfileId], references: [id], onDelete: Cascade)
+  bookingRequest     BookingRequest?  @relation(fields: [bookingRequestId], references: [id], onDelete: Cascade)
+
+  @@unique([orchestraProfileId, date])
+  @@index([orchestraProfileId, date])
+  @@map("availability_slots")
+  @@schema("music")
+}

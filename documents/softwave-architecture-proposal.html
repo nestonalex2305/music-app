@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Softwave architecture and product design proposal for approval before production implementation.">
+  <title>Softwave · Product & Architecture Proposal</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d20;
+      --surface: #151d32;
+      --surface-2: #1b2740;
+      --line: rgba(167,178,200,.16);
+      --text: #fff;
+      --muted: #a7b2c8;
+      --soft: #7887a3;
+      --teal: #10dcc5;
+      --cyan: #12b8e9;
+      --amber: #f0c477;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 82% 0%, rgba(18,184,233,.12), transparent 36rem), var(--bg); }
+    a { color: var(--teal); }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .mark { width: 31px; height: 31px; display: flex; align-items: end; justify-content: center; gap: 3px; border-radius: 10px; padding: 7px; background: linear-gradient(140deg,var(--teal),var(--cyan)); }
+    .mark i { width: 3px; border-radius: 4px; background: #071323; }
+    .mark i:nth-child(1) { height: 8px; }
+    .mark i:nth-child(2) { height: 14px; }
+    .mark i:nth-child(3) { height: 10px; }
+    .meta { color: var(--soft); font-size: 10px; text-align: right; line-height: 1.6; }
+    nav { display: flex; flex-wrap: wrap; gap: 7px; padding: 14px 0 0; }
+    nav a { border: 1px solid var(--line); border-radius: 99px; padding: 7px 10px; color: var(--muted); font-size: 10px; text-decoration: none; }
+    nav a:hover, nav a:focus-visible { border-color: var(--teal); color: var(--teal); }
+    main { padding-bottom: 50px; }
+    .hero { padding: 64px 0 32px; }
+    .eyebrow, .label { color: var(--teal); font-size: 9px; font-weight: 850; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { max-width: 900px; margin: 12px 0 15px; font-size: clamp(36px,6.6vw,65px); line-height: 1.02; letter-spacing: -2.8px; }
+    h2 { margin: 0; font-size: 21px; letter-spacing: -.5px; }
+    h3 { margin: 0 0 7px; font-size: 13px; }
+    p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .hero > p { max-width: 780px; font-size: 14px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+    .pill, .tag { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 5px 8px; color: #cbd6e9; font-size: 9px; }
+    .pill { border-color: rgba(240,196,119,.3); color: var(--amber); }
+    section { margin-top: 25px; scroll-margin-top: 20px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 12px; }
+    .section-head p { max-width: 580px; text-align: right; }
+    .card { border: 1px solid var(--line); border-radius: 13px; padding: 17px; background: linear-gradient(145deg,rgba(27,39,64,.96),rgba(21,29,50,.96)); }
+    .grid-2, .grid-3 { display: grid; gap: 11px; }
+    .grid-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .stack { display: grid; gap: 9px; }
+    ul, ol { margin: 9px 0 0; padding-left: 18px; color: var(--muted); font-size: 10px; line-height: 1.85; }
+    .callout { border-color: rgba(240,196,119,.25); background: rgba(240,196,119,.055); }
+    .callout h3 { color: var(--amber); }
+    .assessment-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+    .assessment { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: rgba(255,255,255,.018); }
+    .assessment strong { display: block; margin: 5px 0; color: var(--text); font-size: 11px; }
+    .assessment p { font-size: 9px; }
+    .wire { border: 1px solid var(--line); border-radius: 10px; padding: 13px; background: rgba(8,13,32,.45); }
+    .wire-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; border-bottom: 1px solid var(--line); padding-bottom: 9px; color: var(--muted); font-size: 9px; }
+    .wire-body { display: grid; grid-template-columns: 105px 1fr; gap: 10px; padding-top: 10px; }
+    .wire-nav { display: grid; align-content: start; gap: 6px; color: var(--soft); font-size: 8px; }
+    .wire-nav span { border-radius: 5px; padding: 6px; background: rgba(255,255,255,.03); }
+    .wire-nav span:first-child { color: var(--teal); background: rgba(16,220,197,.08); }
+    .wire-content { display: grid; align-content: start; gap: 8px; }
+    .wire-title { font-size: 12px; font-weight: 750; }
+    .wire-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+    .wire-card { min-height: 48px; border: 1px solid var(--line); border-radius: 6px; padding: 7px; color: var(--soft); font-size: 8px; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 11px; }
+    .flow span { border: 1px solid var(--line); border-radius: 99px; padding: 6px 8px; color: #dce7f8; font-size: 9px; }
+    .flow b { color: var(--teal); font-size: 11px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 670px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px; text-align: left; vertical-align: top; font-size: 9px; line-height: 1.6; }
+    th { color: var(--teal); font-weight: 800; }
+    td { color: var(--muted); }
+    td:first-child { color: #e8eef9; font-weight: 700; white-space: nowrap; }
+    code { color: #aeece6; font: 9px ui-monospace,SFMono-Regular,Consolas,monospace; }
+    pre { overflow: auto; margin: 10px 0 0; border: 1px solid var(--line); border-radius: 9px; padding: 13px; background: #07101f; color: #c9d8ee; font: 9px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .phase { display: grid; grid-template-columns: 75px 1fr 100px; gap: 12px; border-top: 1px solid var(--line); padding: 13px 0; }
+    .phase:first-child { border-top: 0; padding-top: 0; }
+    .phase-label { color: var(--teal); font-size: 9px; font-weight: 850; letter-spacing: 1px; }
+    .phase-state { justify-self: end; align-self: start; border: 1px solid var(--line); border-radius: 99px; padding: 5px 7px; color: var(--soft); font-size: 8px; white-space: nowrap; }
+    .phase-state.selected { color: var(--amber); border-color: rgba(240,196,119,.3); }
+    .check { display: flex; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .check b { color: var(--teal); }
+    .approval { border-color: rgba(16,220,197,.33); background: linear-gradient(130deg,rgba(16,220,197,.08),rgba(21,29,50,.96)); }
+    footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 16px 0 25px; color: var(--soft); font-size: 9px; line-height: 1.8; }
+    @media (max-width: 760px) {
+      .grid-3, .assessment-grid { grid-template-columns: 1fr 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .section-head p { text-align: left; }
+    }
+    @media (max-width: 540px) {
+      .wrap { width: min(100% - 26px,1120px); }
+      .hero { padding-top: 42px; }
+      h1 { letter-spacing: -1.7px; }
+      .grid-2, .grid-3, .assessment-grid { grid-template-columns: 1fr; }
+      .wire-body { grid-template-columns: 78px 1fr; }
+      .phase { grid-template-columns: 1fr; gap: 5px; }
+      .phase-state { justify-self: start; }
+    }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --surface: #fff; --surface-2: #fff; --line: #ddd; --text: #111; --muted: #444; --soft: #666; }
+      body { background: white; }
+      .card, .wire { background: white; break-inside: avoid; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Softwave</div>
+    <div class="meta">PRODUCT + ARCHITECTURE PROPOSAL<br>Approval required before implementation</div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Proposal sections">
+      <a href="#assessment">Assessment</a><a href="#structure">Product structure</a><a href="#design">Experience design</a><a href="#booking">Booking flow</a><a href="#data">Data model</a><a href="#roadmap">Roadmap</a><a href="#delivery">Delivery plan</a>
+    </nav>
+    <section class="hero">
+      <div class="eyebrow">One platform. Every artist. Every performance. Every fan.</div>
+      <h1>Build trust into the first working slice.</h1>
+      <p>This proposal turns the current Softwave prototype into an incremental product plan. The initial implementation scope reflects the selected direction: real accounts, persistent artist/orchestra profiles and performance listings, fan follows and saved tracks, and an orchestra enquiry-to-quote-to-confirmation workflow. It intentionally excludes payments, actual streaming and unapproved media hosting.</p>
+      <div class="pills"><span class="pill">Approval status: pending</span><span class="tag">PostgreSQL · Prisma · Express · React</span><span class="tag">New schema: music</span><span class="tag">No migration applied</span></div>
+    </section>
+
+    <section id="assessment">
+      <div class="section-head"><h2>1. Existing application assessment</h2><p>Inspection of the current source, server skeleton, Prisma model and standalone roadmap.</p></div>
+      <div class="assessment-grid">
+        <article class="assessment"><span class="label">Client</span><strong>React + TypeScript + Vite</strong><p>The main experience is concentrated in <code>client/src/app/App.tsx</code> with styles in <code>client/src/styles/platform.css</code>. Persona switching is a prototype control.</p></article>
+        <article class="assessment"><span class="label">Server</span><strong>Express API skeleton</strong><p><code>server/src/app.ts</code> currently exposes only <code>/api/health</code>. There are no auth routes, domain modules, validation middleware or persistence services.</p></article>
+        <article class="assessment"><span class="label">Database</span><strong>Prisma + PostgreSQL configured</strong><p><code>server/prisma/schema.prisma</code> has no models. No Prisma migrations were found. Existing migration strategy and live database connectivity are not verified.</p></article>
+        <article class="assessment"><span class="label">Current state</span><strong>Browser-local demo interactions</strong><p>Follows, saves, enquiries, quotes and other sample state use localStorage. Video previews use temporary object URLs; they do not upload media.</p></article>
+        <article class="assessment"><span class="label">Reusable product</span><strong>Journeys and UI already exist</strong><p>Fan discovery/profile/follow/save and an orchestra booking demo provide useful interaction references. Keep them as a demo mode until the account-backed flow is approved and built.</p></article>
+        <article class="assessment"><span class="label">Roadmap</span><strong>Interactive, standalone HTML</strong><p><a href="./music-softwave-roadmap.html">The existing roadmap/prototype</a> describes the fan and booking journeys and local-only limits. This proposal adds the requested three-experience structure and five-phase delivery model.</p></article>
+      </div>
+      <article class="card callout" style="margin-top:10px"><h3>Why implementation is paused</h3><p>The attached brief requires approval of the product structure, UX, roadmap and conceptual data model before production backend work or migrations. This document is the review gate; no application code or database has been changed for the selected working slice.</p></article>
+    </section>
+
+    <section id="structure">
+      <div class="section-head"><h2>2. Product structure & navigation</h2><p>Three clear destinations share account identity, search and notifications. The role switcher becomes a development/demo affordance, not production navigation.</p></div>
+      <div class="grid-3">
+        <article class="card"><span class="label">Softwave Artists</span><h3>Artist & orchestra workspace</h3><ul><li>Overview and identity switcher</li><li>Artist/orchestra profile and public preview</li><li>Portfolio: live performances separate from releases</li><li>Booking enquiries, quotes and activity history</li><li>Availability calendar</li><li>Team and member access (next increment)</li><li>Audience metrics (aggregate only)</li></ul></article>
+        <article class="card"><span class="label">Softwave Events</span><h3>Discover and book live performers</h3><ul><li>Search and filters: city/service area, event type, genre, date, starting price</li><li>Orchestra and performer result cards</li><li>Shortlist and compare 3–5 performers</li><li>Detailed profile, media samples and packages</li><li>Enquiry, quote revision and booking status</li><li>My enquiries and activity history</li></ul></article>
+        <article class="card"><span class="label">Softwave Fans</span><h3>Follow music and people</h3><ul><li>Discover artists and orchestras</li><li>Public artist/orchestra profile pages</li><li>Follow/unfollow and current follower totals</li><li>Saved music library</li><li>Upcoming performances/events</li><li>Listening, recommendations and memberships later</li></ul></article>
+      </div>
+      <article class="card" style="margin-top:10px"><h3>Shared frame</h3><p>Reusable Softwave brand mark, global search, sign-in/account menu and notification entry. After authentication, users land in the experience permitted by their account. A person may own multiple artist identities and hold memberships in multiple orchestras without duplicate user accounts.</p></article>
+    </section>
+
+    <section id="design">
+      <div class="section-head"><h2>3. UI/UX direction</h2><p>Use the requested premium navy palette with aqua/cyan accents; preserve clarity and avoid admin-dashboard density.</p></div>
+      <div class="grid-3">
+        <article class="card"><span class="label">Artists</span><h3>Manage identity, music and opportunities</h3><p>Landing view: profile completeness and next action. Main sections use media-first profile cards, a distinct live-performance portfolio, music catalogue, enquiry inbox and calendar. Keep analytics compact and secondary.</p></article>
+        <article class="card"><span class="label">Events</span><h3>Choose with confidence</h3><p>Search-first marketplace with orchestra photography/cover images, video thumbnails, city and travel area, ensemble size, genres/languages, indicative starting price and honest availability. Comparison exposes package details side-by-side.</p></article>
+        <article class="card"><span class="label">Fans</span><h3>Make the fan page personal</h3><p>Artist-led discovery cards, warm profile storytelling, follow action, upcoming performances and a simple saved library. Do not mix live portfolios with released tracks or show synthetic counts as real.</p></article>
+      </div>
+      <article class="card" style="margin-top:10px">
+        <h3>Responsive layout sketches</h3>
+        <div class="grid-3" style="margin-top:10px">
+          <div class="wire"><div class="wire-top"><b>Artists</b><span>Profile · Portfolio · Enquiries · Calendar</span></div><div class="wire-body"><div class="wire-nav"><span>Overview</span><span>Identity</span><span>Performances</span><span>Enquiries</span><span>Availability</span></div><div class="wire-content"><span class="wire-title">Your next action</span><div class="wire-cards"><div class="wire-card">Profile completion</div><div class="wire-card">New booking enquiry</div><div class="wire-card">Performance portfolio</div><div class="wire-card">Availability calendar</div></div></div></div></div>
+          <div class="wire"><div class="wire-top"><b>Events</b><span>Search · Shortlist · Compare</span></div><div class="wire-body"><div class="wire-nav"><span>Filters</span><span>City</span><span>Event date</span><span>Genre</span><span>Budget</span></div><div class="wire-content"><span class="wire-title">Orchestras for your event</span><div class="wire-cards"><div class="wire-card">Cover + video · price · location</div><div class="wire-card">Cover + video · ensemble · genres</div><div class="wire-card">Shortlist and compare</div><div class="wire-card">Request a quote</div></div></div></div></div>
+          <div class="wire"><div class="wire-top"><b>Fans</b><span>Discover · Artist page · Library</span></div><div class="wire-body"><div class="wire-nav"><span>Discover</span><span>Following</span><span>Saved music</span><span>Events</span></div><div class="wire-content"><span class="wire-title">Your artists, your library</span><div class="wire-cards"><div class="wire-card">Artist portrait + follow</div><div class="wire-card">Latest release or performance</div><div class="wire-card">Upcoming live event</div><div class="wire-card">Saved tracks</div></div></div></div></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="booking">
+      <div class="section-head"><h2>4. Orchestra discovery & booking journey</h2><p>Every state change is server-authorized and recorded. Quote acceptance is not final confirmation.</p></div>
+      <article class="card">
+        <h3>Customer path</h3>
+        <ol><li>Search by city/service area, event type, date, genre and budget.</li><li>Review profile, portfolio, packages, availability signal and truthful verification status.</li><li>Shortlist and compare up to five performers (minimum useful comparison: three).</li><li>Submit a private enquiry with event details and contact preferences.</li><li>Review quote revision, inclusions, exclusions and indicative terms; request a revision or accept.</li><li>Wait for performer confirmation. Only then show “Confirmed”; payment-related states remain unavailable until integrated.</li></ol>
+        <h3 style="margin-top:15px">Proposed booking states</h3>
+        <div class="flow"><span>Enquiry Received</span><b>→</b><span>More Details Requested</span><b>→</b><span>Quote Sent (revision n)</span><b>→</b><span>Changes Requested</span><b>→</b><span>Quote Accepted</span><b>→</b><span>Awaiting Confirmation</span><b>→</b><span>Confirmed</span><b>→</b><span>Event Completed</span></div>
+        <p style="margin-top:10px">A new quote revision is appended; prior revisions remain readable. Conflict checks run in a database transaction when confirming an overlapping time range, including travel/preparation buffers. Do not label an enquiry as a held date. Payment, cancellation/refund policy enforcement, agreements and settlement are not part of this first implementation.</p>
+      </article>
+    </section>
+
+    <section id="data">
+      <div class="section-head"><h2>5. Proposed conceptual data model</h2><p>All Softwave-owned tables go in PostgreSQL schema <code>music</code>; existing schemas remain untouched. This is a review model, not a migration.</p></div>
+      <article class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Area</th><th>Core entities</th><th>Key integrity / access rules</th></tr></thead>
+          <tbody>
+            <tr><td>Identity</td><td><code>users</code>, <code>sessions</code>, <code>role_grants</code></td><td>Unique normalized login identifier; password hashes only; revokeable opaque sessions; users may hold multiple roles.</td></tr>
+            <tr><td>Artist identity</td><td><code>artist_profiles</code>, <code>orchestra_profiles</code>, <code>artist_members</code></td><td>Profile belongs to an owning user/organization. Membership is many-to-many; role grants are scoped to an orchestra. Public profile fields are separate from private contact data.</td></tr>
+            <tr><td>Media & catalog</td><td><code>media_assets</code>, <code>performance_videos</code>, <code>music_releases</code>, <code>music_tracks</code>, <code>genres</code></td><td>Store object-storage keys and metadata, not media bytes. Live performance videos are distinct from releases/tracks. Rights/ownership metadata is separate from media storage.</td></tr>
+            <tr><td>Fan graph</td><td><code>artist_followers</code>, <code>saved_tracks</code></td><td>Unique (user, artist) and (user, track) pairs; idempotent follow/save endpoints; counts derived from rows, not client increments.</td></tr>
+            <tr><td>Booking</td><td><code>service_packages</code>, <code>availability_slots</code>, <code>booking_requests</code>, <code>booking_quotes</code>, <code>booking_quote_items</code>, <code>booking_status_events</code></td><td>Quotes carry monotonic revision numbers; status history is append-only; quote acceptance and artist confirmation are separate; date/time conflicts checked transactionally.</td></tr>
+            <tr><td>Next operations</td><td><code>booking_messages</code>, <code>booking_agreements</code>, <code>booking_payments</code>, <code>notifications</code>, <code>verification_records</code>, <code>audit_logs</code></td><td>Introduce after privacy, provider and policy decisions. Verification badges are not shown until records have passed review. No payment records imply a payment integration.</td></tr>
+          </tbody>
+        </table></div>
+        <pre>music.users 1──* music.sessions
+music.users *──* music.artist_profiles
+music.artist_profiles *──* music.orchestra_profiles (via artist_members)
+music.artist_profiles 1──* music.performance_videos
+music.artist_profiles 1──* music.music_releases 1──* music.music_tracks
+music.users *──* music.artist_profiles (via artist_followers)
+music.users *──* music.music_tracks (via saved_tracks)
+music.orchestra_profiles 1──* music.booking_requests
+music.booking_requests 1──* music.booking_quotes / booking_status_events</pre>
+        <p style="margin-top:10px">Prisma multi-schema support must be verified against the repository's pinned Prisma version. Review existing production database schemas and migration ownership before the first migration. Do not run <code>prisma migrate dev</code> against any shared or production database.</p>
+      </article>
+    </section>
+
+    <section id="roadmap">
+      <div class="section-head"><h2>6. Five-phase delivery roadmap</h2><p>Validate before scaling. Phase 1 incorporates the narrow fan interactions selected for the first working slice; it does not pull all fan-platform capabilities forward.</p></div>
+      <article class="card">
+        <div class="phase"><div class="phase-label">PHASE 0</div><div><h3>Market validation</h3><p>Interview 5–10 orchestras and 15–20 event organisers; validate event fields, quote comparisons, language/location needs, pricing and trust signals. Test the current clickable prototype and record findings.</p></div><span class="phase-state">Validate</span></div>
+        <div class="phase"><div class="phase-label">PHASE 1</div><div><h3>Orchestra marketplace MVP + selected fan basics</h3><p>Authentication/roles; artist and orchestra identities; profiles; media metadata (object-storage provider decision required for uploads); discovery and shortlist; enquiry/quote revisions; availability conflict prevention; booking audit history; fan follows and saved tracks. No payment, streaming, or false verification.</p></div><span class="phase-state selected">Proposed first build</span></div>
+        <div class="phase"><div class="phase-label">PHASE 2</div><div><h3>Booking operations</h3><p>Agreements, cancellation/reschedule tools, verified post-event ratings, review workflows, notification delivery, identity/portfolio verification and admin support. Start only after policies and review criteria are agreed.</p></div><span class="phase-state">Later</span></div>
+        <div class="phase"><div class="phase-label">PHASE 3</div><div><h3>Music and fan platform</h3><p>Licensed audio delivery, release publishing, listening history, artist updates, recommendations and wider fan experience. Requires rights review and actual media delivery; do not treat UI previews as streaming.</p></div><span class="phase-state">Later</span></div>
+        <div class="phase"><div class="phase-label">PHASE 4</div><div><h3>Artist economy</h3><p>Memberships, merchandise, ticketing, revenue sharing, transparent earnings, venues and industry partnerships. Payments only after provider, compliance, refunds, disputes, tax and settlement are defined.</p></div><span class="phase-state">Later</span></div>
+      </article>
+    </section>
+
+    <section id="delivery">
+      <div class="section-head"><h2>7. Technical implementation plan & approval gate</h2><p>Keep the current stack and preserve existing prototype work.</p></div>
+      <div class="grid-2">
+        <article class="card"><h3>After approval, implement in this order</h3><ol><li>Confirm schema boundary, migration ownership, identity/login fields and object-storage decision.</li><li>Define Prisma models and migrations isolated to <code>music</code>; review generated SQL before applying it to a development database.</li><li>Add secure auth/session and scoped authorization; validate inputs and rate-limit authentication.</li><li>Implement artist profiles, media metadata, discovery, follow/save API and ownership-aware editing.</li><li>Implement enquiry, immutable quote revisions, status events and transactional availability conflict checks.</li><li>Connect React screens with loading/error states; keep demo mode explicitly separated from account-backed data.</li><li>Run migrations only on a confirmed development database; test auth, authorization, idempotency, concurrency and key end-to-end journeys.</li></ol></article>
+        <article class="card"><h3>Dependencies & risks to resolve</h3><div class="check"><b>•</b><span>Development PostgreSQL URL and confirmation that it is disposable/development only; no connection has been verified.</span></div><div class="check"><b>•</b><span>Object-storage provider, region, access policy, upload limits and moderation process before real video uploads.</span></div><div class="check"><b>•</b><span>Account recovery/email verification delivery, privacy notice and retention rules before public signup.</span></div><div class="check"><b>•</b><span>Business owner for quote terms, buffers, cancellation policy and what “confirmed” represents contractually.</span></div><div class="check"><b>•</b><span>Verification evidence and review criteria; never display Basic/Verified/Professional/Trusted badges by assumption.</span></div><div class="check"><b>•</b><span>Concurrency tests for overlapping booking windows; audit and support procedures before real customer data.</span></div></article>
+      </div>
+      <article class="card approval" style="margin-top:10px"><span class="label">Approval requested</span><h3 style="margin-top:6px">May I begin implementation using this product structure, Phase 1 scope and conceptual model?</h3><p>Please also specify the media-storage provider if you want real video uploads in the first build. Until this plan is approved, production backend work, schema changes and migrations remain paused.</p></article>
+    </section>
+    <footer><strong>Softwave · Product & architecture proposal</strong><br>Prepared from the repository and the supplied product brief. This document is for approval, not a production-readiness or compliance certification. Existing clickable demo: <a href="./music-softwave-roadmap.html">music-softwave-roadmap.html</a>.</footer>
+  </main>
+</body>
+</html>

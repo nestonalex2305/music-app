@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import MusicStudio from './MusicStudio';
+import LiveWorkspace from '../features/live/LiveWorkspace';
 
 type Persona =
   | 'Artist'
   | 'Fan'
+  | 'Event Booker'
   | 'Music Director'
   | 'Event Organiser'
   | 'Venue'
@@ -15,6 +17,25 @@ type Release = { title: string; type: string; streams: string; status: string };
 type Product = { name: string; kind: string; price: number; stock: string };
 type EventItem = { name: string; city: string; date: string; capacity: number; sold: number; status: string };
 type Booking = { venue: string; date: string; status: string };
+type BookingRequest = {
+  id: string;
+  customerName: string;
+  phone: string;
+  email: string;
+  eventType: string;
+  eventDate: string;
+  city: string;
+  guestCount: number;
+  musicPreference: string;
+  duration: string;
+  budget: string;
+  notes: string;
+  status: 'Enquiry received' | 'Quote sent' | 'Confirmed' | 'Declined';
+  quoteAmount?: number;
+  quoteIncludes?: string;
+  createdAt: string;
+};
+type LocalVideo = { id: string; title: string; genre: string; fileName: string; previewUrl: string };
 type Project = { name: string; artist: string; status: string; split: string };
 type LedgerEntry = {
   id: string;
@@ -36,13 +57,14 @@ type DemoState = {
   products: Product[];
   events: EventItem[];
   bookings: Booking[];
+  bookingRequests: BookingRequest[];
   projects: Project[];
   payoutRequested: boolean;
   ledgerEntries: LedgerEntry[];
   journeyStep: number;
 };
 
-type ModalField = { name: string; label: string; placeholder?: string; type?: string; required?: boolean };
+type ModalField = { name: string; label: string; placeholder?: string; type?: string; required?: boolean; min?: number; options?: string[]; multiline?: boolean };
 type ModalSpec = {
   title: string;
   description: string;
@@ -53,6 +75,7 @@ type ModalSpec = {
 const personas: Persona[] = [
   'Artist',
   'Fan',
+  'Event Booker',
   'Music Director',
   'Event Organiser',
   'Venue',
@@ -62,8 +85,9 @@ const personas: Persona[] = [
 ];
 
 const navByPersona: Record<Persona, string[]> = {
-  Artist: ['Overview', 'My Audience', 'My Music', 'My Earnings', 'Live & Touring', 'Benchmarks', 'Store', 'Venue Bookings', 'Brand & EPK', 'Collaborations', 'AI Studio'],
-  Fan: ['My Year', 'My Artists', 'Discover', 'Tickets & Events', 'Subscription', 'Shop'],
+  Artist: ['Overview', 'My Audience', 'My Music', 'My Earnings', 'Live & Touring', 'Booking Enquiries', 'Benchmarks', 'Store', 'Venue Bookings', 'Brand & EPK', 'Collaborations', 'AI Studio'],
+  Fan: ['Fan Page', 'Discover', 'Artist Profile', 'My Artists', 'My Year', 'Tickets & Events', 'Subscription', 'Shop'],
+  'Event Booker': ['Browse Orchestras', 'My Enquiries'],
   'Music Director': ['Projects', 'Split Agreements', 'Rights & Credits', 'AI Studio'],
   'Event Organiser': ['Overview', 'Plan an Event', 'Venue Marketplace', 'Ticketing & Presale', 'Settlement'],
   Venue: ['Overview', 'Venue Listing', 'Booking Requests', 'Calendar & Escrow', 'Reputation'],
@@ -93,6 +117,7 @@ const initialState: DemoState = {
     { name: 'Rooftop Sessions', city: 'Bengaluru', date: '02 Jul 2026', capacity: 180, sold: 76, status: 'Presale' },
   ],
   bookings: [{ venue: 'The Foundry Hall', date: '18 Jun 2026', status: 'Enquiry received' }],
+  bookingRequests: [],
   projects: [
     { name: 'Paper Moons (Deluxe)', artist: 'Aanya Rao', status: 'Awaiting final approval', split: '40 / 30 / 20 / 10' },
     { name: 'Monsoon Sessions', artist: 'Kaveri Collective', status: 'In progress', split: 'Not agreed' },
@@ -103,9 +128,9 @@ const initialState: DemoState = {
 };
 
 const artists = [
-  { id: 'artist-aanya', name: 'Aanya Rao', genre: 'Indie electronic', country: 'India', listeners: '84.2K', match: '98%', image: 'AR' },
-  { id: 'artist-northstar', name: 'Northstar Echo', genre: 'Alternative', country: 'India', listeners: '52.8K', match: '94%', image: 'NE' },
-  { id: 'artist-kaveri', name: 'Kaveri Collective', genre: 'Indie folk', country: 'India', listeners: '31.6K', match: '91%', image: 'KC' },
+  { id: 'artist-aanya', name: 'Aanya Rao', genre: 'Indie electronic', country: 'Chennai, India', listeners: '84.2K', followers: 6840, match: '98%', image: 'AR', bio: 'Independent artist blending intimate songwriting with electronic textures.', tracks: [{ title: 'Paper Moons', genre: 'Indie electronic', duration: '3:42', type: 'Single' }, { title: 'Rooms We Remember', genre: 'Melody', duration: '4:08', type: 'EP' }, { title: 'After the Rain', genre: 'Indie electronic', duration: '3:18', type: 'Single' }] },
+  { id: 'artist-northstar', name: 'Northstar Echo', genre: 'Alternative', country: 'Mumbai, India', listeners: '52.8K', followers: 4210, match: '94%', image: 'NE', bio: 'A spacious alternative sound built for small rooms and big sing-alongs.', tracks: [{ title: 'Small Hours', genre: 'Alternative', duration: '3:51', type: 'Single' }, { title: 'Borrowed Light', genre: 'Alternative', duration: '4:02', type: 'EP' }] },
+  { id: 'artist-kaveri', name: 'Kaveri Collective', genre: 'Indie folk', country: 'Bengaluru, India', listeners: '31.6K', followers: 2804, match: '91%', image: 'KC', bio: 'Acoustic folk stories carried by strings, hand percussion and many voices.', tracks: [{ title: 'Monsoon Room', genre: 'Indie folk', duration: '4:16', type: 'Single' }, { title: 'River Song', genre: 'Folk', duration: '3:54', type: 'Single' }] },
 ];
 
 const venueList = [
@@ -139,6 +164,7 @@ function readDemoState(): DemoState {
       products: Array.isArray(value.products) ? value.products : initialState.products,
       events: Array.isArray(value.events) ? value.events : initialState.events,
       bookings: Array.isArray(value.bookings) ? value.bookings : initialState.bookings,
+      bookingRequests: Array.isArray(value.bookingRequests) ? value.bookingRequests : initialState.bookingRequests,
       projects: Array.isArray(value.projects) ? value.projects : initialState.projects,
       ledgerEntries: Array.isArray(value.ledgerEntries) ? value.ledgerEntries : initialState.ledgerEntries,
       journeyStep: Number.isInteger(value.journeyStep) ? Math.min(Math.max(value.journeyStep ?? 0, 0), 4) : 0,
@@ -201,6 +227,7 @@ function EmptyState({ title, description, action }: { title: string; description
 }
 
 export default function App() {
+  const [appMode, setAppMode] = useState<'live' | 'demo'>('live');
   const [persona, setPersona] = useState<Persona>('Artist');
   const [page, setPage] = useState(navByPersona.Artist[0]);
   const [state, setState] = useState<DemoState>(readDemoState);
@@ -208,6 +235,14 @@ export default function App() {
   const [modal, setModal] = useState<ModalSpec | null>(null);
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [briefs, setBriefs] = useState(initialBrandBriefs);
+  const [localVideos, setLocalVideos] = useState<LocalVideo[]>([]);
+  const [videoGenre, setVideoGenre] = useState('Folk');
+  const [selectedArtistId, setSelectedArtistId] = useState('artist-aanya');
+  const localVideoUrls = useRef(new Set<string>());
+
+  useEffect(() => () => {
+    localVideoUrls.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   useEffect(() => {
     try {
@@ -339,6 +374,33 @@ export default function App() {
     }));
   };
 
+  const toggleArtistFollow = (artistId: string) => {
+    if (artistId === 'artist-aanya') {
+      toggleAanyaFollow();
+      return;
+    }
+    const isFollowing = state.followed.includes(artistId);
+    updateState((current) => ({
+      ...current,
+      followed: isFollowing
+        ? current.followed.filter((id) => id !== artistId)
+        : [...current.followed, artistId],
+    }));
+    const artist = artists.find((item) => item.id === artistId);
+    setToast(isFollowing ? `You unfollowed ${artist?.name ?? 'this artist'}.` : `You followed ${artist?.name ?? 'this artist'}.`);
+  };
+
+  const toggleSavedTrack = (trackTitle: string) => {
+    const isSaved = state.savedTracks.includes(trackTitle);
+    updateState((current) => ({
+      ...current,
+      savedTracks: isSaved
+        ? current.savedTracks.filter((title) => title !== trackTitle)
+        : [...current.savedTracks, trackTitle],
+    }));
+    setToast(isSaved ? `Removed “${trackTitle}” from your saved music.` : `Saved “${trackTitle}” to your fan page.`);
+  };
+
   const viewJourneyEarnings = () => {
     switchPersona('Artist');
     navigate('My Earnings');
@@ -425,6 +487,100 @@ export default function App() {
     setToast(`Booking enquiry sent to ${venue}. No payment was collected.`);
   };
 
+  const createOrchestraEnquiry = () => openModal({
+    title: 'Request an orchestra booking',
+    description: 'Share the event details. This local demo enquiry goes to the orchestra workspace; it does not reserve the date or collect payment.',
+    fields: [
+      { name: 'customerName', label: 'Your name', placeholder: 'Name of the host', required: true },
+      { name: 'phone', label: 'Phone number', placeholder: '+91 ...', required: true },
+      { name: 'email', label: 'Email', type: 'email', placeholder: 'you@example.com' },
+      { name: 'eventType', label: 'Function type', options: ['Wedding', 'Reception', 'Engagement', 'Birthday', 'Anniversary', 'Housewarming', 'Temple / cultural event', 'Other'], required: true },
+      { name: 'eventDate', label: 'Preferred date', type: 'date', required: true },
+      { name: 'city', label: 'City / location', placeholder: 'Chennai', required: true },
+      { name: 'guestCount', label: 'Expected guests', type: 'number', placeholder: '250', required: true },
+      { name: 'musicPreference', label: 'Music preferences', placeholder: 'Folk, melody, cinema songs; Tamil and Telugu' },
+      { name: 'duration', label: 'Performance duration', options: ['1 hour', '2 hours', '3 hours', '4+ hours', 'Not sure yet'] },
+      { name: 'budget', label: 'Approximate budget', options: ['Under ₹50,000', '₹50,000–₹1,00,000', '₹1,00,000–₹2,00,000', 'Above ₹2,00,000', 'Need a quote'] },
+      { name: 'notes', label: 'Anything else the orchestra should know?', placeholder: 'Venue, sound system, special songs, schedule...', multiline: true },
+    ],
+    onSave: (values) => {
+      if (!values.customerName?.trim() || !values.phone?.trim() || !values.eventDate || !values.city?.trim()) return;
+      const request: BookingRequest = {
+        id: `booking-${Date.now()}`,
+        customerName: values.customerName.trim(),
+        phone: values.phone.trim(),
+        email: values.email?.trim() ?? '',
+        eventType: values.eventType || 'Other',
+        eventDate: values.eventDate,
+        city: values.city.trim(),
+        guestCount: Math.max(1, Number(values.guestCount) || 1),
+        musicPreference: values.musicPreference?.trim() || 'Open to orchestra suggestions',
+        duration: values.duration || 'Not sure yet',
+        budget: values.budget || 'Need a quote',
+        notes: values.notes?.trim() ?? '',
+        status: 'Enquiry received',
+        createdAt: new Date().toISOString(),
+      };
+      updateState((current) => ({ ...current, bookingRequests: [request, ...current.bookingRequests] }));
+      setPersona('Event Booker');
+      setPage('My Enquiries');
+      setToast('Enquiry sent in the demo. No date has been reserved.');
+    },
+  });
+
+  const sendOrchestraQuote = (request: BookingRequest) => openModal({
+    title: `Quote for ${request.customerName}`,
+    description: 'Send an indicative package quote. This does not create a contract or collect an advance.',
+    fields: [
+      { name: 'amount', label: 'Total quote (₹)', type: 'number', placeholder: '85000', min: 1, required: true },
+      { name: 'includes', label: 'Package includes', placeholder: '8 musicians, 2-hour set, sound system, travel', multiline: true, required: true },
+    ],
+    onSave: (values) => {
+      const amount = Number(values.amount);
+      if (!Number.isFinite(amount) || amount <= 0 || !values.includes?.trim()) {
+        setToast('Enter a quote amount greater than zero and describe what it includes.');
+        return;
+      }
+      updateState((current) => ({
+        ...current,
+        bookingRequests: current.bookingRequests.map((item) => item.id === request.id
+          ? { ...item, status: 'Quote sent', quoteAmount: amount, quoteIncludes: values.includes.trim() }
+          : item),
+      }));
+      setToast('Quote sent to the customer in this demo.');
+    },
+  });
+
+  const uploadPerformanceVideo = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('video/')) {
+      setToast('Choose a video file to add a performance sample.');
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      setToast('Video files must be 100 MB or smaller in this prototype.');
+      return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    localVideoUrls.current.add(previewUrl);
+    setLocalVideos((current) => [...current, {
+      id: `${Date.now()}-${file.name}`,
+      title: file.name.replace(/\.[^.]+$/, ''),
+      genre: videoGenre,
+      fileName: file.name,
+      previewUrl,
+    }]);
+    setToast('Video added for this browser session. It is not uploaded to a server.');
+  };
+
+  const removePerformanceVideo = (video: LocalVideo) => {
+    URL.revokeObjectURL(video.previewUrl);
+    localVideoUrls.current.delete(video.previewUrl);
+    setLocalVideos((current) => current.filter((item) => item.id !== video.id));
+  };
+
   const createProject = () => openModal({
     title: 'Start a collaboration',
     description: 'Create a shared workspace for a release, versioned stems, credits and split approvals.',
@@ -460,8 +616,39 @@ export default function App() {
   const demoNetEarnings = state.ledgerEntries.reduce((total, entry) => total + entry.net, 0);
   const demoGrossEarnings = state.ledgerEntries.reduce((total, entry) => total + entry.gross, 0);
 
+  if (appMode === 'live') return <LiveWorkspace onOpenDemo={() => setAppMode('demo')} />;
+
   const renderArtist = () => {
     if (page === 'AI Studio') return <MusicStudio />;
+
+    if (page === 'Booking Enquiries') return (
+      <>
+        <div className="notice-strip"><span>♫</span><div><strong>Private functions: enquiry → quote → customer acceptance</strong><small>These demo requests do not reserve dates or collect advances. Confirm availability and terms directly before any real booking.</small></div></div>
+        <Panel title="Orchestra booking requests" eyebrow={`${state.bookingRequests.length} LOCAL ${state.bookingRequests.length === 1 ? 'ENQUIRY' : 'ENQUIRIES'}`}>
+          {state.bookingRequests.length ? (
+            <div className="booking-request-list">
+              {state.bookingRequests.map((request) => (
+                <article className="booking-request-card" key={request.id}>
+                  <div className="booking-request-heading">
+                    <div><span className="panel-eyebrow">{request.eventType.toUpperCase()} · {new Date(`${request.eventDate}T12:00:00`).toLocaleDateString()}</span><h3>{request.customerName} · {request.city}</h3></div>
+                    <span className={`status-chip ${request.status === 'Confirmed' ? 'green' : request.status === 'Declined' ? 'red' : request.status === 'Quote sent' ? 'violet' : 'amber'}`}>{request.status}</span>
+                  </div>
+                  <div className="booking-detail-grid">
+                    <div><span>Expected guests</span><strong>{request.guestCount}</strong></div>
+                    <div><span>Music preferences</span><strong>{request.musicPreference}</strong></div>
+                    <div><span>Set length</span><strong>{request.duration}</strong></div>
+                    <div><span>Budget range</span><strong>{request.budget}</strong></div>
+                  </div>
+                  {(request.notes || request.email || request.phone) && <p className="booking-notes">{request.notes || 'No extra notes provided.'} <small>Contact: {request.phone}{request.email ? ` · ${request.email}` : ''}</small></p>}
+                  {request.status === 'Quote sent' && <p className="quote-summary"><strong>Quote: ₹{request.quoteAmount?.toLocaleString('en-IN')}</strong> · {request.quoteIncludes}</p>}
+                  {request.status === 'Enquiry received' && <div className="booking-actions"><Button onClick={() => sendOrchestraQuote(request)}>Send a quote</Button><Button variant="quiet" onClick={() => updateState((current) => ({ ...current, bookingRequests: current.bookingRequests.map((item) => item.id === request.id ? { ...item, status: 'Declined' } : item) }))}>Decline</Button></div>}
+                </article>
+              ))}
+            </div>
+          ) : <EmptyState title="No family-function enquiries yet" description="Once a customer submits a booking request from the Event Booker view, the full details will appear here." />}
+        </Panel>
+      </>
+    );
 
     if (page === 'Overview') return (
       <>
@@ -616,6 +803,18 @@ export default function App() {
             <div className="audience-proof"><div><span>Top market</span><strong>India · 48%</strong></div><div><span>Engagement</span><strong>Above genre median</strong></div><div><span>Superfan cohort</span><strong>760 supporters</strong></div><small>Aggregate insights only. No individual fan identities are exposed to brands.</small></div>
           </Panel>
         </div>
+        <Panel title="Performance videos & orchestra booking profile" eyebrow="PUBLIC SHOWCASE · LOCAL UPLOAD PREVIEW">
+          <div className="orchestra-profile-summary">
+            <div><span className="verified-badge">♪ Folk · Melody · Cinema songs</span><h3>Swaranjali Orchestra</h3><p>Live orchestra for weddings, receptions, birthdays and family celebrations. Chennai-based · available for selected South India travel.</p></div>
+            <div className="orchestra-profile-facts"><span>Ensemble <strong>8–12 artists</strong></span><span>Set options <strong>1–4 hours</strong></span><span>Languages <strong>Tamil · Telugu · Hindi</strong></span></div>
+          </div>
+          <div className="video-upload-toolbar">
+            <label className="video-genre-select">Video genre<select value={videoGenre} onChange={(event) => setVideoGenre(event.target.value)}><option>Folk</option><option>Melody</option><option>Cinema songs</option><option>Devotional</option><option>Mixed set</option></select></label>
+            <label className="action-button secondary video-upload-button">＋ Add performance video<input type="file" accept="video/*" onChange={uploadPerformanceVideo} /></label>
+          </div>
+          {localVideos.length ? <div className="performance-video-grid">{localVideos.map((video) => <article className="performance-video-card" key={video.id}><video controls preload="metadata" src={video.previewUrl} aria-label={`${video.genre} performance: ${video.title}`} /><div><span className="status-chip violet">{video.genre}</span><strong>{video.title}</strong><small>{video.fileName} · local preview only</small><button className="text-button" type="button" onClick={() => removePerformanceVideo(video)}>Remove video</button></div></article>)}</div> : <p className="muted-copy">No videos added in this session. Choose a short video (up to 100 MB) to preview how an orchestra can showcase its performances.</p>}
+          <p className="panel-footnote">Prototype only: selected videos stay in this browser tab and disappear on refresh. They are not uploaded or shared publicly. A real release needs secure video storage and moderation.</p>
+        </Panel>
         <Panel title="Campaign opportunities" eyebrow="ARTIST OPT-IN REQUIRED">
           {initialBrandBriefs.map((brief) => <div className="recommendation" key={brief.brand}><span className="rec-icon amber">◎</span><div><strong>{brief.brand} · {brief.title}</strong><p>{brief.budget} estimated · privacy-safe audience fit · disclosure required</p></div><Button variant="secondary" onClick={() => setToast(`You opted in to explore the ${brief.brand} demo campaign.`)}>View & opt in</Button></div>)}
         </Panel>
@@ -637,6 +836,50 @@ export default function App() {
   };
 
   const renderFan = () => {
+    if (page === 'Fan Page') {
+      const followedArtists = artists.filter((artist) => state.followed.includes(artist.id));
+      const savedTracks = artists.flatMap((artist) => artist.tracks
+        .filter((track) => state.savedTracks.includes(track.title))
+        .map((track) => ({ ...track, artist })));
+      return (
+        <>
+          <div className="fan-profile-hero">
+            <span className="fan-profile-avatar">JD</span>
+            <div className="fan-profile-copy"><span className="panel-eyebrow">YOUR SOFTWAVE FAN PAGE · DEMO</span><h2>Jordan Davis</h2><p>A home for the artists and music you want to keep close.</p></div>
+            <Button variant="secondary" onClick={() => navigate('Discover')}>Discover artists</Button>
+          </div>
+          <div className="metric-grid four">
+            <Metric label="Following" value={String(followedArtists.length)} note="Artists in your orbit" />
+            <Metric label="Saved music" value={String(savedTracks.length)} note="Tracks in your library" />
+            <Metric label="Events saved" value={String(state.ticketClaims.length)} note="Demo ticket claims" />
+            <Metric label="Membership" value={state.subscription || 'None'} note="Optional demo support" />
+          </div>
+          <div className="content-grid two">
+            <Panel title="Artists you follow" eyebrow="YOUR FAN GRAPH" action={<Button variant="secondary" onClick={() => navigate('My Artists')}>Manage follows</Button>}>
+              {followedArtists.length ? <div className="artist-list">{followedArtists.map((artist) => (
+                <div className="artist-row" key={artist.id}>
+                  <span className="artist-avatar">{artist.image}</span>
+                  <div><strong>{artist.name}</strong><small>{artist.genre} · {artist.followers.toLocaleString()} sample followers</small></div>
+                  <Button variant="secondary" onClick={() => { setSelectedArtistId(artist.id); navigate('Artist Profile'); }}>View profile</Button>
+                </div>
+              ))}</div> : <EmptyState title="Your fan graph starts here" description="Follow an artist to keep new music, performances and updates close." action={<Button onClick={() => navigate('Discover')}>Find artists</Button>} />}
+            </Panel>
+            <Panel title="Saved for later" eyebrow="YOUR MUSIC LIBRARY">
+              {savedTracks.length ? <div className="saved-track-list">{savedTracks.map((item) => (
+                <div className="saved-track-row" key={`${item.artist.id}-${item.title}`}>
+                  <span className="saved-track-icon">♫</span><div><strong>{item.title}</strong><small>{item.artist.name} · {item.type} · {item.duration}</small></div>
+                  <button className="text-button" onClick={() => setToast(`Playing a demo preview of “${item.title}”.`)}>▶ Play</button>
+                </div>
+              ))}</div> : <p className="muted-copy">Save a track from an artist profile and it will appear here. Your library is stored in this browser for the prototype.</p>}
+            </Panel>
+          </div>
+          <Panel title="Your upcoming music moments" eyebrow="FAN ACTIVITY">
+            {state.events.length ? state.events.map((event) => <div className="fan-event" key={event.name}><div className="event-date"><strong>{event.date.split(' ')[0]}</strong><span>{event.date.split(' ').slice(1).join(' ')}</span></div><div className="event-details"><h3>{event.name}</h3><p>{event.city} · sample event</p></div><Button variant="secondary" onClick={() => navigate('Tickets & Events')}>View event</Button></div>) : <p className="muted-copy">Follow artists to see their upcoming performances here.</p>}
+          </Panel>
+          <p className="demo-disclaimer">Fan identity, follows, saved music and activity shown here are local prototype data, not a production account.</p>
+        </>
+      );
+    }
     if (page === 'My Year') return (
       <>
         <div className="wrapped-hero"><div><span className="panel-eyebrow">YOUR LISTENING STORY · 2026</span><h2>Every track has a memory.</h2><p>You spent 126 hours with music that feels like home.</p></div><div className="wrapped-disc"><span>♫</span></div></div>
@@ -646,7 +889,7 @@ export default function App() {
     );
     if (page === 'My Artists') return (
       <Panel title="The artists in your orbit" eyebrow="YOUR LIBRARY">
-        <div className="artist-list">{artists.map((artist) => <div className="artist-row" key={artist.id}><span className="artist-avatar">{artist.image}</span><div><strong>{artist.name}</strong><small>{artist.genre} · {artist.country}</small></div><span className="artist-listen">Your listening <b>{artist.id === 'artist-aanya' ? '42%' : '18%'}</b></span><Button variant={state.followed.includes(artist.id) ? 'quiet' : 'secondary'} onClick={() => artist.id === 'artist-aanya' ? toggleAanyaFollow() : updateState((current) => ({ ...current, followed: current.followed.includes(artist.id) ? current.followed.filter((id) => id !== artist.id) : [...current.followed, artist.id] }))}>{state.followed.includes(artist.id) ? 'Following ✓' : '＋ Follow'}</Button></div>)}</div>
+        {artists.filter((artist) => state.followed.includes(artist.id)).length ? <div className="artist-list">{artists.filter((artist) => state.followed.includes(artist.id)).map((artist) => <div className="artist-row" key={artist.id}><span className="artist-avatar">{artist.image}</span><div><strong>{artist.name}</strong><small>{artist.genre} · {artist.country}</small></div><span className="artist-listen">{(artist.followers + Number(state.followed.includes(artist.id))).toLocaleString()} followers</span><Button variant="secondary" onClick={() => { setSelectedArtistId(artist.id); navigate('Artist Profile'); }}>View profile</Button><Button variant="quiet" onClick={() => toggleArtistFollow(artist.id)}>Following ✓</Button></div>)}</div> : <EmptyState title="No followed artists yet" description="Browse artist pages, explore their performances and follow the ones you love." action={<Button onClick={() => navigate('Discover')}>Discover artists</Button>} />}
       </Panel>
     );
     if (page === 'Discover') return (
@@ -660,13 +903,35 @@ export default function App() {
           </div>
         )}
         <Panel title="A good next listen" eyebrow="MATCHED TO YOUR TASTE">
-          <div className="artist-grid">{artists.map((artist, index) => <article className="discover-card" key={artist.id}><div className={`discover-art tone-${index}`}><span>{artist.image}</span><button className="round-play" aria-label={`Play ${artist.name}`} onClick={() => setToast(`Playing a demo preview by ${artist.name}.`)}>▶</button></div><div className="discover-info"><div><strong>{artist.name}</strong><span>{artist.genre} · {artist.match} match</span></div><Button variant={state.followed.includes(artist.id) ? 'quiet' : 'secondary'} onClick={() => artist.id === 'artist-aanya' ? toggleAanyaFollow() : updateState((current) => ({ ...current, followed: current.followed.includes(artist.id) ? current.followed.filter((id) => id !== artist.id) : [...current.followed, artist.id] }))}>{state.followed.includes(artist.id) ? 'Following' : 'Follow'}</Button></div></article>)}</div>
+          <div className="artist-grid">{artists.map((artist, index) => <article className="discover-card" key={artist.id}><div className={`discover-art tone-${index}`}><span>{artist.image}</span><button className="round-play" aria-label={`Play ${artist.name}`} onClick={() => setToast(`Playing a demo preview by ${artist.name}.`)}>▶</button></div><div className="discover-info"><div><strong>{artist.name}</strong><span>{artist.genre} · {artist.match} match</span><small>{(artist.followers + Number(state.followed.includes(artist.id))).toLocaleString()} followers · {artist.listeners} listeners</small></div><div className="discover-actions"><Button variant="secondary" onClick={() => { setSelectedArtistId(artist.id); navigate('Artist Profile'); }}>Profile</Button><Button variant={state.followed.includes(artist.id) ? 'quiet' : 'secondary'} onClick={() => toggleArtistFollow(artist.id)}>{state.followed.includes(artist.id) ? 'Following' : '＋ Follow'}</Button></div></div></article>)}</div>
         </Panel>
         <Panel title="Trending in your genres" eyebrow="RISING RELEASES">
-          <div className="table-scroll"><table><thead><tr><th>Release</th><th>Artist</th><th>Save rate</th><th /></tr></thead><tbody>{[['Paper Moons', 'Aanya Rao', '12.8%'], ['Monsoon Room', 'Kaveri Collective', '10.4%'], ['Small Hours', 'Northstar Echo', '9.1%']].map(([track, artist, rate]) => <tr key={track}><td><strong>{track}</strong></td><td>{artist}</td><td><span className="status-chip green">{rate}</span></td><td><button className="text-button" onClick={() => setToast(`Playing ${track} preview.`)}>▶ Play</button></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table><thead><tr><th>Release</th><th>Artist</th><th>Followers</th><th /></tr></thead><tbody>{artists.flatMap((artist) => artist.tracks.slice(0, 1).map((track) => ({ artist, track }))).map(({ artist, track }) => <tr key={`${artist.id}-${track.title}`}><td><strong>{track.title}</strong><small>{track.type} · {track.duration}</small></td><td>{artist.name}</td><td>{(artist.followers + Number(state.followed.includes(artist.id))).toLocaleString()}</td><td><button className="text-button" onClick={() => { setSelectedArtistId(artist.id); navigate('Artist Profile'); }}>View performance</button></td></tr>)}</tbody></table></div>
         </Panel>
       </>
     );
+    if (page === 'Artist Profile') {
+      const artist = artists.find((item) => item.id === selectedArtistId) ?? artists[0];
+      return (
+        <>
+          <section className="artist-profile-hero">
+            <div className={`artist-profile-art tone-${artists.findIndex((item) => item.id === artist.id)}`}><span>{artist.image}</span></div>
+            <div className="artist-profile-copy"><span className="panel-eyebrow">ARTIST PROFILE · SAMPLE PAGE</span><h2>{artist.name}</h2><p>{artist.bio}</p><div className="artist-profile-tags"><span>{artist.genre}</span><span>{artist.country}</span><span>{artist.listeners} monthly listeners</span></div><div className="artist-profile-actions"><Button onClick={() => toggleArtistFollow(artist.id)}>{state.followed.includes(artist.id) ? 'Following ✓' : '＋ Follow artist'}</Button>{artist.id === 'artist-aanya' && <Button variant="secondary" onClick={() => navigate('Tickets & Events')}>Upcoming shows</Button>}</div></div>
+          </section>
+          <div className="metric-grid four"><Metric label="Followers" value={(artist.followers + Number(state.followed.includes(artist.id))).toLocaleString()} note="Sample count · includes your follow" /><Metric label="Monthly listeners" value={artist.listeners} note="Illustrative demo metric" /><Metric label="Performances & releases" value={String(artist.tracks.length)} note="Sample catalogue" /><Metric label="Fan match" value={artist.match} note="Based on demo preferences" /></div>
+          <Panel title="Performances & releases" eyebrow={`${artist.name.toUpperCase()} · DEMO CATALOG`}>
+            <div className="performance-list">{artist.tracks.map((track, index) => (
+              <article className="performance-card" key={track.title}>
+                <div className={`performance-art tone-${index % 3}`}><span>♫</span><button className="round-play" aria-label={`Play ${track.title} demo preview`} onClick={() => setToast(`Playing a demo preview of “${track.title}”.`)}>▶</button></div>
+                <div className="performance-copy"><span className="status-chip violet">{track.type}</span><h3>{track.title}</h3><p>{track.genre} · {track.duration}</p><small>Sample performance listing · no artist recording is streamed.</small></div>
+                <div className="performance-actions"><Button variant="secondary" onClick={() => toggleSavedTrack(track.title)}>{state.savedTracks.includes(track.title) ? 'Saved ✓' : '♡ Save'}</Button><button className="text-button" onClick={() => setToast(`Playing a demo preview of “${track.title}”.`)}>▶ Preview</button></div>
+              </article>
+            ))}</div>
+          </Panel>
+          <p className="demo-disclaimer">This profile, follower count, catalogue and preview behavior are sample data for the local prototype. Follows and saves stay in this browser; no real media is uploaded or streamed.</p>
+        </>
+      );
+    }
     if (page === 'Tickets & Events') return (
       <>
         <Panel title="Shows picked for you" eyebrow="FROM ARTISTS YOU FOLLOW">
@@ -695,6 +960,42 @@ export default function App() {
       </>
     );
     return <EmptyState title="Your fan home" description="Discover an artist, follow their journey, and support only when it feels right." />;
+  };
+
+  const renderEventBooker = () => {
+    if (page === 'Browse Orchestras') return (
+      <>
+        <Panel title="Book live music for your celebration" eyebrow="FAMILY FUNCTIONS · CULTURAL EVENTS">
+          <div className="orchestra-profile-summary">
+            <div><span className="verified-badge">♪ Folk · Melody · Cinema songs</span><h3>Swaranjali Orchestra</h3><p>Live orchestra for weddings, receptions, birthdays and family celebrations. Chennai-based · available for selected South India travel.</p></div>
+            <div className="orchestra-profile-facts"><span>Ensemble <strong>8–12 artists</strong></span><span>Set options <strong>1–4 hours</strong></span><span>Languages <strong>Tamil · Telugu · Hindi</strong></span></div>
+          </div>
+          <div className="booking-profile-actions"><div><strong>Planning a function?</strong><small>Send the date, venue, audience size and music preferences. The orchestra will respond with availability and a quote.</small></div><Button onClick={createOrchestraEnquiry}>Request a booking</Button></div>
+        </Panel>
+        <Panel title="Watch performance samples" eyebrow="LISTEN BEFORE YOU ENQUIRE">
+          {localVideos.length ? <div className="performance-video-grid">{localVideos.map((video) => <article className="performance-video-card" key={video.id}><video controls preload="metadata" src={video.previewUrl} aria-label={`${video.genre} performance: ${video.title}`} /><div><span className="status-chip violet">{video.genre}</span><strong>{video.title}</strong><small>Sample video · available in this browser session</small></div></article>)}</div> : <EmptyState title="Performance videos will appear here" description="The orchestra can add folk, melody and cinema-song samples in its Artist → Brand & EPK workspace. Videos added in that session preview locally only." />}
+        </Panel>
+        <Panel title="How booking works" eyebrow="NO PAYMENT UNTIL TERMS ARE AGREED">
+          <div className="plan-steps">{[['01', 'Send enquiry', 'Tell us about your function, date, location and music preferences'], ['02', 'Check availability', 'The orchestra reviews the date and event requirements'], ['03', 'Receive a quote', 'Get a package, duration and transparent price'], ['04', 'Confirm together', 'Accept the quote; contract and payment are handled separately for now']].map(([num, title, description]) => <div key={num}><span>{num}</span><strong>{title}</strong><p>{description}</p></div>)}</div>
+          <p className="panel-footnote">Prototype workflow only. An enquiry is not a reservation or contract.</p>
+        </Panel>
+      </>
+    );
+    if (page === 'My Enquiries') return (
+      <Panel title="Your orchestra enquiries" eyebrow="REQUEST → QUOTE → ACCEPTANCE">
+        {state.bookingRequests.length ? <div className="booking-request-list">{state.bookingRequests.map((request) => (
+          <article className="booking-request-card" key={request.id}>
+            <div className="booking-request-heading"><div><span className="panel-eyebrow">{request.eventType.toUpperCase()} · {new Date(`${request.eventDate}T12:00:00`).toLocaleDateString()}</span><h3>Swaranjali Orchestra · {request.city}</h3></div><span className={`status-chip ${request.status === 'Confirmed' ? 'green' : request.status === 'Declined' ? 'red' : request.status === 'Quote sent' ? 'violet' : 'amber'}`}>{request.status}</span></div>
+            <p className="booking-notes">{request.guestCount} guests · {request.duration} · {request.musicPreference}<small>Request sent {new Date(request.createdAt).toLocaleString()}</small></p>
+            {request.status === 'Quote sent' && <><p className="quote-summary"><strong>Quote: ₹{request.quoteAmount?.toLocaleString('en-IN')}</strong> · {request.quoteIncludes}</p><div className="booking-actions"><Button onClick={() => updateState((current) => ({ ...current, bookingRequests: current.bookingRequests.map((item) => item.id === request.id ? { ...item, status: 'Confirmed' } : item) }))}>Accept quote</Button><Button variant="quiet" onClick={() => setToast('You can contact the orchestra to discuss this quote. Messaging is not connected yet.')}>Ask a question</Button></div><p className="panel-footnote">Accepting marks the demo request as confirmed only; it does not reserve a real date or take payment.</p></>}
+            {request.status === 'Enquiry received' && <p className="panel-footnote">Waiting for the orchestra to check availability and send a quote.</p>}
+            {request.status === 'Confirmed' && <p className="panel-footnote">Demo confirmation recorded. Contract, calendar reservation and payment are not connected.</p>}
+            {request.status === 'Declined' && <p className="panel-footnote">The orchestra declined this enquiry. No payment was made.</p>}
+          </article>
+        ))}</div> : <EmptyState title="No enquiries sent yet" description="Browse the orchestra profile and send an enquiry for your family function." action={<Button onClick={() => navigate('Browse Orchestras')}>Browse orchestra</Button>} />}
+      </Panel>
+    );
+    return <EmptyState title="Event booker" description="Browse an orchestra and request live music for your family function." />;
   };
 
   const renderDirector = () => {
@@ -757,6 +1058,7 @@ export default function App() {
   const getRender = () => {
     if (persona === 'Artist') return renderArtist();
     if (persona === 'Fan') return renderFan();
+    if (persona === 'Event Booker') return renderEventBooker();
     if (persona === 'Music Director') return renderDirector();
     if (persona === 'Event Organiser') return renderOrganizer();
     if (persona === 'Venue') return renderVenue();
@@ -768,6 +1070,7 @@ export default function App() {
   const pageEyebrows: Record<Persona, string> = {
     Artist: 'ARTIST STUDIO',
     Fan: 'YOUR MUSIC',
+    'Event Booker': 'FAMILY EVENT BOOKINGS',
     'Music Director': 'CREATIVE WORKSPACE',
     'Event Organiser': 'EVENT OPERATIONS',
     Venue: 'VENUE PARTNER',
@@ -798,13 +1101,14 @@ export default function App() {
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-trust"><span>⌑</span><div><strong>Artist-first by design</strong><small>One fan graph · one ledger</small></div></div>
-        <div className="sidebar-user"><span className="user-avatar">{persona === 'Fan' ? 'JD' : persona === 'Admin' ? 'PM' : 'AR'}</span><div><strong>{persona === 'Fan' ? 'Jordan Davis' : persona === 'Admin' ? 'Priya Menon' : 'Aanya Rao'}</strong><small>{persona} · Demo session</small></div><button aria-label="Profile options" onClick={() => setToast('Profile settings are not connected in this prototype.')}>···</button></div>
+        <div className="sidebar-user"><span className="user-avatar">{persona === 'Fan' ? 'JD' : persona === 'Event Booker' ? 'RK' : persona === 'Admin' ? 'PM' : 'AR'}</span><div><strong>{persona === 'Fan' ? 'Jordan Davis' : persona === 'Event Booker' ? 'Ravi Kumar' : persona === 'Admin' ? 'Priya Menon' : 'Aanya Rao'}</strong><small>{persona} · Demo session</small></div><button aria-label="Profile options" onClick={() => setToast('Profile settings are not connected in this prototype.')}>···</button></div>
       </aside>
 
       <div className="platform-main">
         <header className="platform-topbar">
           <div className="breadcrumb"><span>{pageEyebrows[persona]}</span><b>/</b><strong>{page}</strong></div>
           <div className="topbar-right">
+            <button className="topbar-help" onClick={() => setAppMode('live')}>Open working app</button>
             <span className="demo-badge" title="Simulated data stored in this browser"><i /> LOCAL DEMO</span>
             {state.cart.length > 0 && <button className="cart-button" onClick={() => setToast(`Demo cart: ${state.cart.length} item(s) · ${money(cartTotal)}.`)} aria-label={`Cart with ${state.cart.length} items`}>Cart <b>{state.cart.length}</b></button>}
             <button className="topbar-help" onClick={() => setToast('Demo data is stored in this browser only. Payments and identity checks are simulated.')}>ⓘ How this demo works</button>
@@ -812,7 +1116,7 @@ export default function App() {
         </header>
         <main className="platform-content">
           <div className="page-title-row">
-            <div><span className="page-eyebrow">{pageEyebrows[persona]}</span><h1>{page}</h1><p>{persona === 'Artist' ? 'Your music, fans and income—connected in one place.' : persona === 'Fan' ? 'Discover, enjoy and support artists at your own pace.' : `A focused workspace for ${persona.toLowerCase()} tasks and handoffs.`}</p></div>
+            <div><span className="page-eyebrow">{pageEyebrows[persona]}</span><h1>{page}</h1><p>{persona === 'Artist' ? 'Your music, fans and income—connected in one place.' : persona === 'Fan' ? 'Discover, enjoy and support artists at your own pace.' : persona === 'Event Booker' ? 'Find live music for a wedding, birthday or family celebration.' : `A focused workspace for ${persona.toLowerCase()} tasks and handoffs.`}</p></div>
             {persona === 'Artist' && page === 'Overview' && <Button variant="secondary" onClick={() => navigate('AI Studio')}>✦ Open AI Studio</Button>}
           </div>
           {getRender()}
@@ -827,7 +1131,11 @@ export default function App() {
           <form className="platform-modal" onSubmit={saveModal}>
             <button className="platform-modal-close" type="button" onClick={() => setModal(null)} aria-label="Close dialog">×</button>
             <span className="page-eyebrow">SOFTWAVE WORKSPACE</span><h2>{modal.title}</h2><p>{modal.description}</p>
-            {modal.fields.map((field) => <label className="form-field" key={field.name}>{field.label}<input required={field.required ?? false} name={field.name} type={field.type || 'text'} placeholder={field.placeholder} value={formValues[field.name] || ''} onChange={(event) => setFormValues((current) => ({ ...current, [field.name]: event.target.value }))} /></label>)}
+            {modal.fields.map((field) => <label className="form-field" key={field.name}>{field.label}{field.options
+              ? <select required={field.required ?? false} name={field.name} value={formValues[field.name] || ''} onChange={(event) => setFormValues((current) => ({ ...current, [field.name]: event.target.value }))}><option value="">Choose an option</option>{field.options.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+              : field.multiline
+                ? <textarea required={field.required ?? false} name={field.name} placeholder={field.placeholder} value={formValues[field.name] || ''} onChange={(event) => setFormValues((current) => ({ ...current, [field.name]: event.target.value }))} rows={3} />
+                : <input required={field.required ?? false} min={field.min} name={field.name} type={field.type || 'text'} placeholder={field.placeholder} value={formValues[field.name] || ''} onChange={(event) => setFormValues((current) => ({ ...current, [field.name]: event.target.value }))} />}</label>)}
             <div className="modal-actions"><Button variant="quiet" onClick={() => setModal(null)}>Cancel</Button><button className="action-button primary" type="submit">Save demo draft</button></div>
           </form>
         </div>

@@ -435,6 +435,43 @@ td small { display: block; margin-top: 4px; color: #777782; font-size: 8px; }
 .discover-info > div { display: flex; flex-direction: column; gap: 4px; }
 .discover-info strong { color: #dfdde6; font-size: 9px; }
 .discover-info span { color: #85838e; font-size: 7px; }
+.discover-info small { color: #777681; font-size: 7px; }
+.discover-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.fan-profile-hero { display: flex; align-items: center; gap: 16px; border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 18px; background: radial-gradient(circle at 88% 10%,rgba(151,115,192,.18),transparent 38%),#1a1a21; }
+.fan-profile-avatar { width: 58px; height: 58px; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.14); border-radius: 17px; background: linear-gradient(145deg,#786b90,#3b4754); color: #f0eefa; font-size: 17px; font-weight: 800; }
+.fan-profile-copy { flex: 1; }
+.fan-profile-copy h2 { margin: 6px 0; color: #ece9f2; font-size: 19px; }
+.fan-profile-copy p { margin: 0; color: #93919d; font-size: 9px; }
+.artist-profile-hero { display: flex; align-items: center; gap: 19px; overflow: hidden; border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 17px; background: radial-gradient(circle at 88% 10%,rgba(151,115,192,.15),transparent 38%),#1a1a21; }
+.artist-profile-art { width: 154px; height: 154px; position: relative; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 10px; background: radial-gradient(circle at 45% 45%,#635176,#292536 65%); }
+.artist-profile-art::before { content: ""; position: absolute; width: 112px; height: 112px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; }
+.artist-profile-art.tone-1 { background: radial-gradient(circle at 45% 45%,#6f5448,#30242a 70%); }
+.artist-profile-art.tone-2 { background: radial-gradient(circle at 45% 45%,#386b6a,#202c33 70%); }
+.artist-profile-art > span { z-index: 1; color: rgba(255,255,255,.8); font-size: 33px; font-weight: 800; }
+.artist-profile-copy { min-width: 0; }
+.artist-profile-copy h2 { margin: 7px 0; color: #ece9f2; font-size: 22px; }
+.artist-profile-copy p { max-width: 620px; margin: 0; color: #a4a1ad; font-size: 10px; line-height: 1.6; }
+.artist-profile-tags, .artist-profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; }
+.artist-profile-tags span { border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 5px 8px; color: #b7aec7; font-size: 8px; }
+.performance-list, .saved-track-list { display: flex; flex-direction: column; }
+.performance-card { display: flex; align-items: center; gap: 13px; border-top: 1px solid rgba(255,255,255,.05); padding: 12px 0; }
+.performance-card:first-child, .saved-track-row:first-child { border-top: 0; padding-top: 0; }
+.performance-art { width: 82px; height: 67px; position: relative; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 8px; background: radial-gradient(circle at 45% 45%,#635176,#292536 70%); }
+.performance-art.tone-1 { background: radial-gradient(circle at 45% 45%,#6f5448,#30242a 70%); }
+.performance-art.tone-2 { background: radial-gradient(circle at 45% 45%,#386b6a,#202c33 70%); }
+.performance-art > span { color: rgba(255,255,255,.72); font-size: 19px; }
+.performance-art .round-play { right: 5px; bottom: 5px; width: 23px; height: 23px; font-size: 9px; }
+.performance-copy { min-width: 0; flex: 1; }
+.performance-copy h3 { margin: 5px 0 3px; color: #e2dfe8; font-size: 11px; }
+.performance-copy p, .performance-copy small { display: block; margin: 0; color: #85838e; font-size: 8px; line-height: 1.5; }
+.performance-copy small { color: #716f7b; }
+.performance-actions { display: flex; align-items: flex-end; flex-direction: column; gap: 7px; }
+.saved-track-row { display: flex; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,.05); padding: 9px 0; }
+.saved-track-icon { width: 30px; height: 30px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 8px; background: rgba(151,115,192,.14); color: #d3b9ec; }
+.saved-track-row > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.saved-track-row strong { color: #dedce6; font-size: 9px; }
+.saved-track-row small { color: #85838e; font-size: 8px; }
+.demo-disclaimer { margin: 2px 0 0; color: #777681; font-size: 8px; line-height: 1.6; }
 .fan-event { align-items: center; margin-bottom: 8px; }
 .fan-event:last-child { margin-bottom: 0; }
 .ticket-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
@@ -511,9 +548,44 @@ td small { display: block; margin-top: 4px; color: #777782; font-size: 8px; }
 .platform-modal h2 { margin: 0 0 6px; color: #efedf4; font-size: 19px; }
 .platform-modal > p { margin: 0 0 17px; color: #93919c; font-size: 9px; line-height: 1.6; }
 .form-field { display: flex; flex-direction: column; gap: 6px; margin-top: 11px; color: #b7b4c0; font-size: 9px; font-weight: 650; }
-.form-field input { width: 100%; height: 37px; border: 1px solid rgba(255,255,255,.09); border-radius: 7px; padding: 0 10px; outline: none; background: #18181e; color: #e6e3ec; font-size: 10px; }
-.form-field input:focus { border-color: #927bc4; }
+.form-field input, .form-field select, .form-field textarea { width: 100%; min-height: 37px; border: 1px solid rgba(255,255,255,.09); border-radius: 7px; padding: 9px 10px; outline: none; background: #18181e; color: #e6e3ec; font: inherit; font-size: 10px; }
+.form-field textarea { resize: vertical; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #927bc4; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.orchestra-profile-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; }
+.orchestra-profile-summary h3 { margin: 8px 0 5px; color: #eeeaf5; font-size: 17px; }
+.orchestra-profile-summary p { max-width: 610px; margin: 0; color: #9a98a4; font-size: 10px; line-height: 1.65; }
+.orchestra-profile-facts { min-width: 205px; display: grid; gap: 8px; }
+.orchestra-profile-facts span { display: flex; justify-content: space-between; gap: 12px; color: #85838e; font-size: 9px; }
+.orchestra-profile-facts strong { color: #d7d2e0; font-size: 9px; text-align: right; }
+.booking-profile-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.booking-profile-actions > div { display: flex; flex-direction: column; gap: 4px; }
+.booking-profile-actions strong { color: #ddd9e5; font-size: 10px; }
+.booking-profile-actions small { color: #8d8a97; font-size: 9px; line-height: 1.5; }
+.video-upload-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 8px 0 13px; }
+.video-genre-select { display: flex; flex-direction: column; gap: 5px; color: #aaa7b3; font-size: 9px; }
+.video-genre-select select { min-width: 150px; height: 35px; border: 1px solid var(--line); border-radius: 7px; padding: 0 9px; background: #17171d; color: #e1deea; }
+.video-upload-button { position: relative; overflow: hidden; }
+.video-upload-button input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+.performance-video-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.performance-video-card { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: rgba(0,0,0,.12); }
+.performance-video-card video { width: 100%; max-height: 260px; display: block; background: #0c0c10; }
+.performance-video-card > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; }
+.performance-video-card strong { color: #d9d5e0; font-size: 10px; }
+.performance-video-card small { color: #82808c; font-size: 8px; }
+.booking-request-list { display: flex; flex-direction: column; gap: 10px; }
+.booking-request-card { border: 1px solid var(--line); border-radius: 9px; padding: 13px; background: rgba(0,0,0,.1); }
+.booking-request-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.booking-request-heading h3 { margin: 0; color: #e1dde8; font-size: 12px; }
+.booking-detail-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.booking-detail-grid > div { display: flex; flex-direction: column; gap: 4px; }
+.booking-detail-grid span { color: #82808c; font-size: 8px; }
+.booking-detail-grid strong { color: #c9c5d1; font-size: 9px; }
+.booking-notes { margin: 11px 0 0; color: #aaa7b2; font-size: 9px; line-height: 1.55; }
+.booking-notes small { display: block; margin-top: 5px; color: #777580; font-size: 8px; }
+.quote-summary { border-radius: 7px; padding: 10px; background: rgba(157,133,204,.08); color: #bcb7c8; font-size: 9px; line-height: 1.6; }
+.quote-summary strong { color: #ded4ef; font-size: 11px; }
+.booking-actions { display: flex; gap: 8px; margin-top: 12px; }
 
 @media (max-width: 1100px) {
   .sidebar { width: 218px; }
@@ -523,6 +595,7 @@ td small { display: block; margin-top: 4px; color: #777782; font-size: 8px; }
   .metric-grid.four { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .venue-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .booking-detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 760px) {
   .sidebar { position: sticky; inset: 0 0 auto; width: 100%; height: auto; padding: 12px 14px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -540,6 +613,7 @@ td small { display: block; margin-top: 4px; color: #777782; font-size: 8px; }
   .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .event-grid { grid-template-columns: 1fr; }
   .artist-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .discover-actions { align-items: stretch; }
   .health-grid { grid-template-columns: repeat(2,1fr); }
 }
 @media (max-width: 520px) {
@@ -574,6 +648,23 @@ td small { display: block; margin-top: 4px; color: #777782; font-size: 8px; }
   .journey-intro { align-items: flex-start; flex-direction: column; }
   .journey-intro .action-button { width: 100%; }
   .journey-guide .action-button { width: 100%; }
+  .orchestra-profile-summary { flex-direction: column; }
+  .orchestra-profile-facts { width: 100%; }
+  .booking-profile-actions { align-items: flex-start; flex-direction: column; }
+  .booking-profile-actions .action-button { width: 100%; }
+  .video-upload-toolbar { align-items: stretch; flex-direction: column; }
+  .video-genre-select select { width: 100%; }
+  .video-upload-button { width: 100%; justify-content: center; }
+  .performance-video-grid { grid-template-columns: 1fr; }
+  .fan-profile-hero { align-items: flex-start; flex-wrap: wrap; }
+  .fan-profile-hero > .action-button { width: 100%; }
+  .artist-profile-hero { align-items: flex-start; flex-direction: column; }
+  .artist-profile-art { width: 100%; height: 135px; }
+  .performance-card { align-items: flex-start; flex-wrap: wrap; }
+  .performance-actions { width: 100%; align-items: center; flex-direction: row; justify-content: flex-end; }
+  .booking-request-heading { flex-direction: column; }
+  .booking-detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .booking-actions { flex-direction: column; }
   .ticket-side { align-items: flex-start; }
   .fan-event { flex-wrap: wrap; }
   .ticket-tier-list > div { grid-template-columns: 1fr auto; }

@@ -4,3 +4,10 @@ dist/
 .env
 *.log
 brd.txt
+# Local sample photos for test data; not for publishing
+client/public/samples/
+
+# Mockup photos of real people; kept local
+documents/mockup-assets/*.jpg
+documents/mockup-assets/*.webp
+!documents/mockup-assets/logo-full.jpg
