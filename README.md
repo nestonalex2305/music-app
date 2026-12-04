@@ -1,23 +1,48 @@
-# Cadence (music-app prototype)
+# Prakash Music prototype
 
-A web app for learning and practising music.
+An interactive, browser-based prototype of the artist-first music and live
+experience platform described in the project BRD, TDD, user journey playbook,
+and Wavelength persona dashboard reference.
 
-## Structure
+## Run locally
 
-    client/               React + TypeScript + Vite
-      src/app/            app shell and routing
-      src/features/       one folder per feature
-      src/components/     shared UI
-      src/lib/            API client, audio helpers
-    server/               Node + Express + TypeScript
-      prisma/             database schema and migrations
-      src/modules/        one folder per API area
-      src/middleware/     auth, error handling
-      src/config/         environment settings
+```powershell
+npm install
+npm run dev:client
+```
 
-## Setup
+Open the URL printed by Vite (normally `http://localhost:5173`). The Node API
+skeleton can also be started with `npm run dev:server`; it currently exposes
+`http://localhost:4000/api/health`.
 
-    npm install
-    copy server\.env.example server\.env    (then set DATABASE_URL)
-    npm run dev:server    http://localhost:4000/api/health
-    npm run dev:client    http://localhost:5173
+## Prototype surfaces
+
+Use the **View as** switcher to explore the Artist, Fan, Music Director, Event
+Organiser, Venue, Brand, Sales / BD, and Admin workspaces. The demo covers the
+artist dashboard, aggregate audience insights, catalog and rights checklist,
+contributor splits, transparent earnings ledger, membership tiers, store and
+unified demo cart, presale ticketing, venue booking lifecycle, campaign briefs,
+sales onboarding, and role-oriented analytics. The optional AI Studio preserves
+the original music-generation concept.
+
+Actions and demo records are saved to this browser's local storage. Use the
+browser's site-data controls to clear the demo and restore its sample state.
+
+## Prototype limitations
+
+This is a UI and journey prototype, not a production marketplace. It uses
+sample data and browser-local state. Payment collection, payouts, escrow,
+identity/KYC, user authentication, real authorization, catalog uploads,
+fingerprinting, licenses, e-signatures, fulfillment, notifications, analytics
+pipelines, and production music generation are not connected. Do not enter real
+payment details or personal data. Production access controls and financial
+invariants must be enforced by server-side services before launch.
+
+The static client can be built with:
+
+```powershell
+npm run build -w client
+```
+
+The repository's GitHub Pages workflow deploys the client build on pushes to
+`main`.
