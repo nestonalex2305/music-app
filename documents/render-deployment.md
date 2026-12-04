@@ -1,0 +1,94 @@
+# Deploying Softwave to Render (softwave.pulse-cares.com)
+
+One Render web service serves both the web app and the API. Data lives in the
+`music` schema of the existing Supabase database. The settings are in
+`render.yaml` at the repository root.
+
+## 1. Prepare Supabase
+
+Back up the database first.
+
+In the Supabase SQL editor, check that no `music` schema exists already:
+
+```sql
+select schema_name from information_schema.schemata where schema_name = 'music';
+```
+
+If it returns a row, stop and find out what uses it. Otherwise create a login
+for Softwave that cannot read your other applications' tables. Replace the
+password with a long random one made of letters and digits only.
+
+```sql
+create role softwave_app login password 'REPLACE_WITH_A_LONG_RANDOM_PASSWORD';
+grant softwave_app to postgres;
+create schema music authorization softwave_app;
+-- Needed because the first migration runs "create schema if not exists".
+grant create on database postgres to softwave_app;
+```
+
+Check what `softwave_app` can see: tables that your other applications have
+granted to `public` or `PUBLIC` would still be readable by it.
+
+Do **not** add `music` to the exposed schemas in Supabase's Data API settings.
+Softwave's tables have no row-level security, because only its own server is
+meant to reach them.
+
+## 2. Build the connection string
+
+In Supabase, open **Connect** and copy the **Session pooler** string (port
+5432). Render cannot use the direct connection unless your project has IPv4
+enabled. Change the user and password, and keep `schema=music`:
+
+```
+postgresql://softwave_app.PROJECT_REF:PASSWORD@POOLER_HOST:5432/postgres?schema=music&connection_limit=5&sslmode=require
+```
+
+`schema=music` keeps Prisma's migration history inside `music`, away from any
+other application's history in `public`.
+
+## 3. Create the Render service
+
+1. Render dashboard: **New > Blueprint**, choose the `music-app` repository and
+   the branch `feature/softwave-phase1`.
+2. When asked, enter `DATABASE_URL` (from step 2) and `INVITE_CODE` (any phrase
+   you will share with trial users). Enter these only in Render.
+3. Apply. The first start runs the database migrations, then the app.
+4. Check that `https://<service>.onrender.com/api/health` shows
+   `{"status":"ok"}`.
+
+The Blueprint uses the free plan in Singapore. Change `plan` or `region` in
+`render.yaml` first if you want something else; pick the region closest to your
+Supabase project. Free services sleep when idle, so the first visit is slow.
+
+Automatic deploys are off. After pushing a change, use **Manual Deploy**.
+
+## 4. Point the subdomain
+
+1. In the service, open **Settings > Custom Domains**. The Blueprint adds
+   `softwave.pulse-cares.com`.
+2. At the DNS provider for `pulse-cares.com`, add a `CNAME` record named
+   `softwave` with the target Render shows.
+3. Wait for Render to verify it and issue the HTTPS certificate.
+
+Sign-in works on both the subdomain and the `onrender.com` address.
+
+## 5. After the first deploy
+
+- Register your own account with the invite code. Do not copy the local test
+  accounts or their shared password to this database.
+- Add your profiles. Sample photos are not in Git, so cards show coloured
+  placeholders until you paste links to real photos.
+- Check the sign-in attempt limit counts each visitor separately: in the browser
+  developer tools, compare the `RateLimit-Remaining` header of a failed sign-in
+  on two different networks. If they share one count, raise `TRUST_PROXY_HOPS`.
+
+## Opening it to everyone
+
+Delete the `INVITE_CODE` value in Render and redeploy. Before doing that, note
+that there is no email verification, password reset, moderation, privacy notice
+or terms of use yet.
+
+## Rolling back
+
+Use Render's **Rollback** to return to an earlier deploy. To remove Softwave's
+data entirely: `drop schema music cascade;` (this cannot be undone).
