@@ -11,6 +11,7 @@ client/public/samples/*
 !client/public/samples/artist-[1-4].jpg
 !client/public/samples/orch-[2-6].jpg
 !client/public/samples/media/
+!client/public/samples/voices/
 
 # Mockup photos of real people; kept local
 documents/mockup-assets/*.jpg

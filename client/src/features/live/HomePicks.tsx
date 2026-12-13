@@ -1,13 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { liveApi, type ArtistProfile } from './liveApi';
 import { assetUrl, Empty, GENRES, isVideoFile, Photo } from './ui';
 
 const STORAGE_KEY = 'softwave-interests';
 
+const LANGUAGES = ['Tamil', 'Telugu', 'Hindi'];
+
+/** The collections with recorded singing are listed ahead of the other sample artists. */
+const singingFirst = (artist: ArtistProfile) => (artist.slug.startsWith('sample-voices-') ? 0 : 1);
+
 const savedInterests = (): string[] => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    return Array.isArray(value) ? GENRES.filter((genre) => value.includes(genre)) : [];
+    return Array.isArray(value) ? [...LANGUAGES, ...GENRES].filter((item) => value.includes(item)) : [];
   } catch {
     return [];
   }
@@ -26,9 +31,14 @@ export default function HomePicks({ artists, onOpenProfile }: Props) {
   const [error, setError] = useState('');
   const player = useRef<HTMLDivElement>(null);
 
-  const matches = interests.length
-    ? artists.filter((artist) => artist.genres.some((genre) => interests.includes(genre)))
-    : artists;
+  // Choices within a row widen the list; the two rows narrow each other.
+  const picked = (options: string[], values: string[]) => {
+    const wanted = options.filter((option) => interests.includes(option));
+    return !wanted.length || wanted.some((option) => values.includes(option));
+  };
+  const matches = artists
+    .filter((artist) => picked(LANGUAGES, artist.languages) && picked(GENRES, artist.genres))
+    .sort((a, b) => singingFirst(a) - singingFirst(b));
   const chosen = matches.find((artist) => artist.id === chosenId);
   const shown = chosen && detail?.id === chosen.id ? detail : null;
   const videos = (shown?.performances ?? []).filter((item) => isVideoFile(item.mediaAsset?.publicUrl ?? ''));
@@ -59,18 +69,26 @@ export default function HomePicks({ artists, onOpenProfile }: Props) {
     }
   };
 
+  const pauseOthers = (event: SyntheticEvent<HTMLVideoElement>) => {
+    player.current?.querySelectorAll('video').forEach((video) => {
+      if (video !== event.currentTarget) video.pause();
+    });
+  };
+
   if (!artists.length) return null;
 
   return (
     <section aria-labelledby="sw-picks-title">
       <h2 id="sw-picks-title">What do you like to listen to?</h2>
-      <div className="sw-row">
-        {GENRES.map((genre) => (
-          <button type="button" key={genre} className={`sw-chip ${interests.includes(genre) ? 'on' : ''}`} aria-pressed={interests.includes(genre)} onClick={() => toggle(genre)}>
-            {genre}
-          </button>
-        ))}
-      </div>
+      {[['Language', LANGUAGES], ['Style', GENRES]].map(([label, options]) => (
+        <div className="sw-row" role="group" aria-label={label as string} key={label as string}>
+          {(options as string[]).map((option) => (
+            <button type="button" key={option} className={`sw-chip ${interests.includes(option) ? 'on' : ''}`} aria-pressed={interests.includes(option)} onClick={() => toggle(option)}>
+              {option}
+            </button>
+          ))}
+        </div>
+      ))}
       <p>{interests.length ? 'Artists for you. Choose one to watch.' : 'Pick one or more, or choose any artist to watch.'}</p>
       {matches.length ? (
         <div className="sw-people">
@@ -88,9 +106,9 @@ export default function HomePicks({ artists, onOpenProfile }: Props) {
         <div className="sw-card sw-player" ref={player} aria-live="polite">
           {error ? <p className="sw-pad">{error}</p> : !shown ? <p className="sw-pad">Loading {chosen.displayName}…</p> : (
             <>
-              {videos.length ? videos.map((item) => (
+              {videos.length ? videos.map((item, index) => (
                 <div key={item.id}>
-                  <video className="sw-video" controls autoPlay playsInline src={assetUrl(item.mediaAsset!.publicUrl!)}>Your browser cannot play this video.</video>
+                  <video className="sw-video" controls autoPlay={index === 0} preload={index === 0 ? 'auto' : 'metadata'} playsInline onPlay={pauseOthers} src={assetUrl(item.mediaAsset!.publicUrl!)}>Your browser cannot play this video.</video>
                   <h3 className="sw-pad">{shown.displayName} · {item.title}</h3>
                 </div>
               )) : <p className="sw-pad">{shown.displayName} has no performance video yet.</p>}
