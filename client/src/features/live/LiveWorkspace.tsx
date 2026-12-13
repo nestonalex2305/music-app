@@ -56,6 +56,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [studioId, setStudioId] = useState('');
   const [inviteRequired, setInviteRequired] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => {
     // If this fails the server still enforces the code, and sign-up shows its error.
@@ -73,6 +74,20 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     });
     return () => { active = false; };
   }, []);
+
+  // Visitors browse published profiles without an account.
+  useEffect(() => {
+    if (!authReady || user) return;
+    let active = true;
+    liveApi.profiles(filters).then((directory) => {
+      if (!active) return;
+      setArtists(directory.artists);
+      setOrchestras(directory.orchestras);
+    }).catch((requestError: unknown) => {
+      if (active) setError(requestError instanceof Error ? requestError.message : 'Could not load performers.');
+    });
+    return () => { active = false; };
+  }, [authReady, user, filters]);
 
   useEffect(() => {
     if (!user) return;
@@ -141,7 +156,20 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     setRefreshKey((current) => current + 1);
   }, message);
 
+  const askToSignIn = (mode: 'login' | 'register' = 'register') => {
+    setError('');
+    setNotice('');
+    setAuthMode(mode);
+    setShowAuth(true);
+    window.scrollTo(0, 0);
+  };
+
   const go = (nextArea: Area, nextPage = nextArea === 'home' ? '' : AREAS[nextArea].pages[0][0]) => {
+    // The studio, bookings and library belong to an account.
+    if (!user && (nextArea === 'artists' || nextPage === 'bookings' || nextPage === 'library')) {
+      askToSignIn();
+      return;
+    }
     setArea(nextArea);
     setPage(nextPage);
     setSelected(null);
@@ -167,14 +195,32 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
       const result = authMode === 'register'
         ? await liveApi.register({ displayName: data.displayName, email: data.email, password: data.password, inviteCode: data.inviteCode })
         : await liveApi.login({ email: data.email, password: data.password });
-      go('home');
+      // Stay on the page the visitor was viewing.
+      setShowAuth(false);
       setUser(result.user);
     });
   };
 
+  const signOut = () => run(async () => {
+    await liveApi.logout();
+    setArea('home');
+    setPage('');
+    setSelected(null);
+    setFilters(NO_FILTERS);
+    setStudioId('');
+    setMyArtists([]);
+    setMyOrchestras([]);
+    setAvailability({});
+    setFollows({ artists: [], orchestras: [] });
+    setShortlist([]);
+    setSavedTracks([]);
+    setBookings([]);
+    setUser(null);
+  });
+
   if (!authReady) return <main className="sw live-auth-screen">Loading Softwave…</main>;
 
-  if (!user) {
+  if (!user && showAuth) {
     return (
       <main className="sw live-auth-screen">
         <section className="live-auth-card">
@@ -189,8 +235,8 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
             <button className="live-primary" disabled={busy}>{busy ? 'Please wait…' : authMode === 'register' ? 'Create account' : 'Sign in'}</button>
           </form>
           <button className="live-link" type="button" onClick={() => { setError(''); setAuthMode(authMode === 'register' ? 'login' : 'register'); }}>{authMode === 'register' ? 'Already have an account? Sign in' : 'New to Softwave? Create an account'}</button>
-          <button className="live-link" type="button" onClick={onOpenDemo}>Open the interactive prototype instead</button>
-          <p className="live-note">Development app: email verification, password recovery, uploads, streaming and payments are not connected.</p>
+          <button className="live-link" type="button" onClick={() => { setError(''); setShowAuth(false); }}>Keep browsing without an account</button>
+          <p className="live-note">Preview version. There is no password reset yet.</p>
           {error && <p className="live-alert error" role="alert">{error}</p>}
         </section>
       </main>
@@ -207,11 +253,21 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     ...follows.orchestras.map((profile) => ({ kind: 'orchestra' as const, profile })),
   ];
 
-  const toggleFollow = (kind: ProfileKind, id: string) => act(async () => {
-    await liveApi.follow(kind, id, !followedIds.has(id));
-    await reloadSelected(kind, id);
-  });
-  const toggleShortlist = (id: string) => act(() => liveApi.setShortlist(id, shortlistedIds.has(id)));
+  const toggleFollow = (kind: ProfileKind, id: string) => {
+    if (!user) return askToSignIn();
+    void act(async () => {
+      await liveApi.follow(kind, id, !followedIds.has(id));
+      await reloadSelected(kind, id);
+    });
+  };
+  const toggleShortlist = (id: string) => {
+    if (!user) return askToSignIn();
+    void act(() => liveApi.setShortlist(id, shortlistedIds.has(id)));
+  };
+  const toggleSave = (trackId: string) => {
+    if (!user) return askToSignIn();
+    void act(() => liveApi.saveTrack(trackId, !savedTrackIds.has(trackId)));
+  };
 
   const discover = (title: string, kinds: ProfileKind[]) => (
     <Discover key={area} title={title} kinds={kinds} artists={artists} orchestras={orchestras} filters={filters} onFilter={setFilters}
@@ -254,7 +310,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
         <ProfilePage selected={selected} own={ownIds.has(profile.id)} following={followedIds.has(profile.id)} shortlisted={shortlistedIds.has(profile.id)}
           savedTrackIds={savedTrackIds} busy={busy} onBack={() => setSelected(null)}
           onFollow={() => toggleFollow(kind, profile.id)} onShortlist={() => toggleShortlist(profile.id)}
-          onSave={(trackId) => act(() => liveApi.saveTrack(trackId, !savedTrackIds.has(trackId)))}
+          onSave={toggleSave} signedIn={Boolean(user)} onSignIn={() => askToSignIn()}
           onEnquire={async (body) => {
             if (await act(() => liveApi.createBooking(profile.id, body))) {
               go('events', 'bookings');
@@ -267,7 +323,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     if (area === 'home') {
       return (
         <>
-          <PageHead title="One platform. Every artist. Every performance. Every fan.">Choose where to go. One account works in all three.</PageHead>
+          <PageHead title="One platform. Every artist. Every performance. Every fan.">Look around freely. Sign in to follow, save or book.</PageHead>
           <div className="sw-grid">
             {HOME_CARDS.map(([key, tag, text]) => (
               <article className="sw-card" key={key}>
@@ -300,7 +356,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     }
 
     if (area === 'events') {
-      if (page === 'bookings') return <Bookings asCustomer bookings={bookings.filter((booking) => booking.customerId === user.id)} busy={busy} act={act} />;
+      if (page === 'bookings') return <Bookings asCustomer bookings={bookings.filter((booking) => booking.customerId === user?.id)} busy={busy} act={act} />;
       return discover('Find music for your function', ['orchestra']);
     }
 
@@ -326,8 +382,12 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
           </>
         )}
         <div className="sw-account">
-          <span>{user.displayName}</span>
-          <button type="button" className="live-quiet" onClick={() => run(async () => { await liveApi.logout(); go('home'); setUser(null); })}>Sign out</button>
+          {user ? (
+            <>
+              <span>{user.displayName}</span>
+              <button type="button" className="live-quiet" onClick={signOut}>Sign out</button>
+            </>
+          ) : <button type="button" className="live-primary" onClick={() => askToSignIn('login')}>Sign in</button>}
           <button type="button" className="live-quiet" onClick={onOpenDemo}>Demo</button>
         </div>
       </header>
@@ -336,7 +396,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
         {notice && <output className="live-alert success">{notice}</output>}
         {content()}
       </main>
-      <footer className="live-footer">Softwave working slice · local test data · no real payments, uploads or streaming.</footer>
+      <footer className="live-footer">Softwave preview · no payments, uploads or streaming yet.</footer>
     </div>
   );
 }

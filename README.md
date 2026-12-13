@@ -34,7 +34,8 @@ has not been applied to any database from this workspace.
 
 ## Three experiences
 
-The account-backed app opens on a home screen with Artists (studio, enquiries,
+Visitors can browse published profiles without an account; following, saving,
+booking and the artist studio ask them to sign in. The account-backed app opens on a home screen with Artists (studio, enquiries,
 profiles and content), Events (find, compare and book) and Fans (discover and
 library). Profiles accept a tagline and pasted HTTPS photo links. Test data may
 use local pictures in `client/public/samples/`, which Git ignores; some are
