@@ -9,6 +9,10 @@ export const formatMoney = (minor: number | null | undefined, currency = 'INR') 
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(minor / 100);
 };
 
+export const GENRES = ['Folk', 'Melody', 'Cinema songs', 'Devotional'];
+
+export const isVideoFile = (url: string) => /\.(mp4|webm|ogv)(\?|$)/i.test(url);
+
 export const splitList = (value: string) => value.split(',').map((item) => item.trim()).filter(Boolean);
 
 export const asOrchestra = (profile: AnyProfile) => profile as OrchestraProfile;

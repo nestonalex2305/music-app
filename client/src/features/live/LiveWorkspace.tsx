@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import './live.css';
 import Bookings from './Bookings';
 import Discover, { type Filters } from './Discover';
+import HomePicks from './HomePicks';
 import ManagedProfilesPanel from './ManagedProfilesPanel';
 import ProfilePage from './ProfilePage';
 import Studio from './Studio';
@@ -334,7 +335,9 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     if (area === 'home') {
       return (
         <>
-          <PageHead title="One platform. Every artist. Every performance. Every fan.">Look around and try everything. No sign-up needed.</PageHead>
+          <PageHead title="One platform. Every artist. Every performance. Every fan.">Pick what you like and watch artists perform. No sign-up needed.</PageHead>
+          <HomePicks artists={artists} onOpenProfile={(id) => openProfile('artist', id)} />
+          <h2>Explore Softwave</h2>
           <div className="sw-grid">
             {HOME_CARDS.map(([key, tag, text]) => (
               <article className="sw-card" key={key}>

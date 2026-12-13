@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import type { ArtistProfile, Performance } from './liveApi';
-import { asOrchestra, assetUrl, Empty, formatMoney, Photo, type ProfileRef } from './ui';
+import { asOrchestra, assetUrl, Empty, formatMoney, isVideoFile, Photo, type ProfileRef } from './ui';
 
 type Props = {
   selected: ProfileRef;
@@ -15,8 +15,6 @@ type Props = {
   onSave: (trackId: string) => void;
   onEnquire: (body: Record<string, unknown>) => void;
 };
-
-const isVideoFile = (url: string) => /\.(mp4|webm|ogv)(\?|$)/i.test(url);
 
 function PerformanceCard({ performance }: { performance: Performance }) {
   const link = performance.mediaAsset?.publicUrl;

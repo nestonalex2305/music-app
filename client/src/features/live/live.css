@@ -56,6 +56,8 @@
 .sw-people { display: grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap: 14px; }
 .sw-person { border: 0; border-radius: 16px; background: none; padding: 16px 8px; text-align: center; }
 .sw-person:hover { background: var(--card); }
+.sw-person.on { background: var(--card); box-shadow: inset 0 0 0 2px var(--teal); }
+.sw-player { max-width: 760px; margin: 18px auto 0; }
 .sw-person strong { display: block; }
 .sw-person small { display: block; color: var(--muted); font-size: 13px; }
 

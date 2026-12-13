@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import type { ArtistProfile, OrchestraProfile, ProfileKind } from './liveApi';
-import { Empty, formatMoney, PageHead, Photo } from './ui';
+import { Empty, formatMoney, GENRES, PageHead, Photo } from './ui';
 
 export type Filters = { q: string; city: string; genre: string };
-
-const GENRES = ['Folk', 'Melody', 'Cinema songs', 'Devotional'];
 
 type Props = {
   title: string;
