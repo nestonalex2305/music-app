@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import type { ArtistProfile, Performance } from './liveApi';
-import { asOrchestra, Empty, formatMoney, Photo, type ProfileRef } from './ui';
+import { asOrchestra, assetUrl, Empty, formatMoney, Photo, type ProfileRef } from './ui';
 
 type Props = {
   selected: ProfileRef;
@@ -19,7 +19,8 @@ type Props = {
 const isVideoFile = (url: string) => /\.(mp4|webm|ogv)(\?|$)/i.test(url);
 
 function PerformanceCard({ performance }: { performance: Performance }) {
-  const url = performance.mediaAsset?.publicUrl;
+  const link = performance.mediaAsset?.publicUrl;
+  const url = link ? assetUrl(link) : '';
   return (
     <article className="sw-card">
       {url && isVideoFile(url) && <video className="sw-video" controls preload="none" src={url}>Your browser cannot play this video.</video>}
@@ -100,12 +101,13 @@ export default function ProfilePage(props: Props) {
               {release.tracks.map((track) => (
                 <div className="live-track" key={track.id}>
                   <span>{track.title}</span>
+                  {track.audioUrl && <audio controls preload="none" src={assetUrl(track.audioUrl)} aria-label={`Play ${track.title}`} />}
                   <button type="button" className="live-secondary" aria-pressed={props.savedTrackIds.has(track.id)} disabled={props.busy} onClick={() => props.onSave(track.id)}>
                     {props.savedTrackIds.has(track.id) ? 'Saved ✓' : 'Save'}
                   </button>
                 </div>
               ))}
-              <p>Audio playback comes in a later phase.</p>
+              {!release.tracks.some((track) => track.audioUrl) && <p>Audio playback comes in a later phase.</p>}
             </div>
           )) : <Empty title="No published releases yet" />}
         </section>

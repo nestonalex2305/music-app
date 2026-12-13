@@ -8,6 +8,9 @@ brd.txt
 client/public/samples/*
 !client/public/samples/home-*.jpg
 !client/public/samples/credits.html
+!client/public/samples/artist-[1-4].jpg
+!client/public/samples/orch-[2-6].jpg
+!client/public/samples/media/
 
 # Mockup photos of real people; kept local
 documents/mockup-assets/*.jpg
