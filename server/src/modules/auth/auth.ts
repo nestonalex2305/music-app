@@ -120,6 +120,15 @@ export const requireAuth: RequestHandler = asyncRoute(async (request, response, 
   next();
 });
 
+// Guest accounts are created without any details, so cap how many one address can make.
+export const guestRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many new visitors from this network. Try again later.' },
+});
+
 export const authRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,

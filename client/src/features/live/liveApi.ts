@@ -122,6 +122,7 @@ export const liveApi = {
   authConfig: () => request<{ inviteRequired: boolean }>('/api/auth/config'),
   register: (body: { displayName: string; email: string; password: string; inviteCode?: string }) =>
     request<{ user: LiveUser }>('/api/auth/register', { method: 'POST', body }),
+  guest: () => request<{ user: LiveUser }>('/api/auth/guest', { method: 'POST' }),
   login: (body: { email: string; password: string }) =>
     request<{ user: LiveUser }>('/api/auth/login', { method: 'POST', body }),
   me: () => request<{ user: LiveUser }>('/api/auth/me'),

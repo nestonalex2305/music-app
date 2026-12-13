@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { env } from '../../config/env.js';
@@ -8,6 +8,7 @@ import {
   authRateLimit,
   clearSessionCookie,
   createSession,
+  guestRateLimit,
   hashPassword,
   hashSessionToken,
   persistSession,
@@ -26,6 +27,29 @@ const digest = (value: string) => createHash('sha256').update(value).digest();
 authRouter.get('/config', (_request, response) => {
   response.json({ inviteRequired: Boolean(env.inviteCode) });
 });
+
+// Lets a visitor use the app without a username or password. The account lives only
+// as long as this browser's session, and its password hash can never match.
+authRouter.post('/guest', guestRateLimit, asyncRoute(async (_request, response) => {
+  const user = await prisma.user.create({
+    data: {
+      displayName: 'Guest',
+      email: `guest-${randomUUID()}@guest.softwave.invalid`,
+      passwordHash: 'guest',
+      roleGrants: { create: { role: 'FAN' } },
+    },
+    include: { roleGrants: true },
+  });
+  await createSession(user.id, response);
+  response.status(201).json({
+    user: {
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      roles: user.roleGrants.map((grant) => grant.role),
+    },
+  });
+}));
 
 authRouter.post('/register', authRateLimit, asyncRoute(async (request, response) => {
   const body = objectBody(request.body);

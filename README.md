@@ -34,8 +34,9 @@ has not been applied to any database from this workspace.
 
 ## Three experiences
 
-Visitors can browse published profiles without an account; following, saving,
-booking and the artist studio ask them to sign in. The account-backed app opens on a home screen with Artists (studio, enquiries,
+Visitors need no username or password: the first action that has to be stored
+creates a guest account for that browser. Signing in is optional and keeps your
+profiles across devices. The account-backed app opens on a home screen with Artists (studio, enquiries,
 profiles and content), Events (find, compare and book) and Fans (discover and
 library). Profiles accept a tagline and pasted HTTPS photo links. Test data may
 use local pictures in `client/public/samples/`, which Git ignores; some are

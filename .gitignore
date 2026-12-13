@@ -4,8 +4,10 @@ dist/
 .env
 *.log
 brd.txt
-# Local sample photos for test data; not for publishing
-client/public/samples/
+# Local sample photos for test data. Only the credited home-page photos are published.
+client/public/samples/*
+!client/public/samples/home-*.jpg
+!client/public/samples/credits.html
 
 # Mockup photos of real people; kept local
 documents/mockup-assets/*.jpg

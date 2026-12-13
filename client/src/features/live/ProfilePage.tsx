@@ -8,8 +8,6 @@ type Props = {
   following: boolean;
   shortlisted: boolean;
   savedTrackIds: Set<string>;
-  signedIn: boolean;
-  onSignIn: () => void;
   busy: boolean;
   onBack: () => void;
   onFollow: () => void;
@@ -117,12 +115,6 @@ export default function ProfilePage(props: Props) {
         <section id="enquiry">
           <h2>Send a booking enquiry</h2>
           <p className="live-note">An enquiry does not reserve the date. A booking is confirmed only after you accept a quote and the orchestra confirms.</p>
-          {!props.signedIn ? (
-            <div className="sw-card sw-pad">
-              <p>Sign in to send your event details to this orchestra.</p>
-              <button type="button" className="live-primary" onClick={props.onSignIn}>Sign in to enquire</button>
-            </div>
-          ) : (
           <form className="sw-card sw-pad live-form" onSubmit={enquire}>
             <label>Your name<input name="contactName" required maxLength={120} /></label>
             <label>Contact phone<input name="customerPhone" type="tel" required maxLength={40} /></label>
@@ -136,7 +128,6 @@ export default function ProfilePage(props: Props) {
             <label className="wide">Event notes<textarea name="notes" maxLength={3000} /></label>
             <button className="live-primary" disabled={props.busy}>Send enquiry</button>
           </form>
-          )}
         </section>
       )}
     </>
