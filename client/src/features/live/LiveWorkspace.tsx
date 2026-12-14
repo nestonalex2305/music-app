@@ -35,10 +35,25 @@ const HOME_CARDS: Array<[Exclude<Area, 'home'>, string, string]> = [
 
 const NO_FILTERS: Filters = { q: '', city: '', genre: '' };
 
+type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
+
+const AUTH_TEXT: Record<AuthMode, { title: string; button: string }> = {
+  login: { title: 'Welcome back', button: 'Sign in' },
+  register: { title: 'Create your account', button: 'Create account' },
+  forgot: { title: 'Reset your password', button: 'Email me a reset link' },
+  reset: { title: 'Choose a new password', button: 'Save password' },
+};
+
+/** Reads the token from a link sent by email, such as "#reset=…". */
+function readEmailLink() {
+  const match = window.location.hash.match(/^#(verify|reset)=([A-Za-z0-9_-]+)$/);
+  return match ? { purpose: match[1], token: match[2] } : null;
+}
+
 export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }) {
   const [user, setUser] = useState<LiveUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [area, setArea] = useState<Area>('home');
   const [page, setPage] = useState('');
   const [error, setError] = useState('');
@@ -58,12 +73,44 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [studioId, setStudioId] = useState('');
   const [inviteRequired, setInviteRequired] = useState(false);
+  const [emailEnabled, setEmailEnabled] = useState(false);
+  const [resetToken, setResetToken] = useState('');
   const [showAuth, setShowAuth] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
 
   useEffect(() => {
     // If this fails the server still enforces the code, and sign-up shows its error.
-    liveApi.authConfig().then((config) => setInviteRequired(config.inviteRequired)).catch(() => undefined);
+    liveApi.authConfig().then((config) => {
+      setInviteRequired(config.inviteRequired);
+      setEmailEnabled(config.emailEnabled);
+    }).catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    const openEmailLink = () => {
+      const link = readEmailLink();
+      if (!link) return;
+      // Takes the token out of the address bar and the browser history.
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      setError('');
+      setNotice('');
+      if (link.purpose === 'reset') {
+        setResetToken(link.token);
+        setAuthMode('reset');
+        setShowAuth(true);
+        return;
+      }
+      liveApi.verifyEmail(link.token).then(async () => {
+        setNotice('Your email address is confirmed.');
+        const session = await liveApi.me().catch(() => null);
+        if (session) setUser(session.user);
+      }).catch((requestError: unknown) => {
+        setError(requestError instanceof Error ? requestError.message : 'Could not confirm your email address.');
+      });
+    };
+    openEmailLink();
+    window.addEventListener('hashchange', openEmailLink);
+    return () => window.removeEventListener('hashchange', openEmailLink);
   }, []);
 
   useEffect(() => {
@@ -159,10 +206,10 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     setRefreshKey((current) => current + 1);
   }, message);
 
-  const openSignIn = () => {
+  const openSignIn = (mode: AuthMode = 'login') => {
     setError('');
     setNotice('');
-    setAuthMode('login');
+    setAuthMode(mode);
     setShowAuth(true);
     window.scrollTo(0, 0);
   };
@@ -202,6 +249,22 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const handleAuth = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    if (authMode === 'forgot') {
+      void run(async () => {
+        await liveApi.forgotPassword(data.email);
+        setAuthMode('login');
+      }, 'If an account exists for that address, a reset link is on its way.');
+      return;
+    }
+    if (authMode === 'reset') {
+      void run(async () => {
+        const result = await liveApi.resetPassword(resetToken, data.password);
+        setShowAuth(false);
+        setResetToken('');
+        setUser(result.user);
+      }, 'Your password is changed and you are signed in.');
+      return;
+    }
     void run(async () => {
       const result = authMode === 'register'
         ? await liveApi.register({ displayName: data.displayName, email: data.email, password: data.password, inviteCode: data.inviteCode })
@@ -236,23 +299,27 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const isGuest = !user || user.email.endsWith('@guest.softwave.invalid');
 
   if (showAuth) {
+    const switchTo = (mode: AuthMode) => { setError(''); setNotice(''); setAuthMode(mode); };
+    const newPassword = authMode === 'register' || authMode === 'reset';
     return (
       <main className="sw live-auth-screen">
         <section className="live-auth-card">
           <div className="sw-brand"><Brand /></div>
-          <h1>{authMode === 'register' ? 'Create your account' : 'Welcome back'}</h1>
+          <h1>{AUTH_TEXT[authMode].title}</h1>
           <p>One platform. Every artist. Every performance. Every fan.</p>
-          <form className="live-form single" onSubmit={handleAuth}>
+          <form className="live-form single" onSubmit={handleAuth} key={authMode}>
             {authMode === 'register' && <label>Your name<input name="displayName" autoComplete="name" required maxLength={120} /></label>}
-            <label>Email<input name="email" type="email" autoComplete="email" required maxLength={320} /></label>
-            <label>Password<input name="password" type="password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} minLength={authMode === 'register' ? 12 : undefined} required />{authMode === 'register' && <small>Use at least 12 characters.</small>}</label>
+            {authMode !== 'reset' && <label>Email<input name="email" type="email" autoComplete="email" required maxLength={320} /></label>}
+            {authMode !== 'forgot' && <label>{authMode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={newPassword ? 'new-password' : 'current-password'} minLength={newPassword ? 12 : undefined} required />{newPassword && <small>Use at least 12 characters.</small>}</label>}
             {authMode === 'register' && inviteRequired && <label>Invite code<input name="inviteCode" required maxLength={100} autoComplete="off" /></label>}
-            <button className="live-primary" disabled={busy}>{busy ? 'Please wait…' : authMode === 'register' ? 'Create account' : 'Sign in'}</button>
+            <button className="live-primary" disabled={busy}>{busy ? 'Please wait…' : AUTH_TEXT[authMode].button}</button>
           </form>
-          <button className="live-link" type="button" onClick={() => { setError(''); setAuthMode(authMode === 'register' ? 'login' : 'register'); }}>{authMode === 'register' ? 'Already have an account? Sign in' : 'New to Softwave? Create an account'}</button>
-          <button className="live-link" type="button" onClick={() => { setError(''); setShowAuth(false); }}>Continue without signing in</button>
-          <p className="live-note">Preview version. There is no password reset yet.</p>
+          {authMode === 'login' && emailEnabled && <button className="live-link" type="button" onClick={() => switchTo('forgot')}>Forgot your password?</button>}
+          <button className="live-link" type="button" onClick={() => switchTo(authMode === 'login' ? 'register' : 'login')}>{authMode === 'login' ? 'New to Softwave? Create an account' : authMode === 'register' ? 'Already have an account? Sign in' : 'Back to sign in'}</button>
+          <button className="live-link" type="button" onClick={() => { switchTo('login'); setShowAuth(false); }}>Continue without signing in</button>
+          <p className="live-note">{emailEnabled ? 'Preview version.' : 'Preview version. There is no password reset yet.'}</p>
           {error && <p className="live-alert error" role="alert">{error}</p>}
+          {notice && <output className="live-alert success">{notice}</output>}
         </section>
       </main>
     );
@@ -330,12 +397,12 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
           savedTrackIds={savedTrackIds} busy={busy} onBack={() => setSelected(null)}
           onFollow={() => toggleFollow(kind, profile.id)} onShortlist={() => toggleShortlist(profile.id)}
           onSave={toggleSave}
+          needsAccount={isGuest} onAccount={openSignIn}
           onReport={async (body) => {
             if (!await ensureAccount()) return false;
             return run(() => liveApi.report(kind, profile.id, body), 'Report sent. The Softwave team will review it.');
           }}
           onEnquire={async (body) => {
-            if (!await ensureAccount()) return;
             if (await act(() => liveApi.createBooking(profile.id, body))) {
               show('events', 'bookings');
               setNotice('Enquiry sent. It does not reserve the date.');
@@ -413,7 +480,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
               <span>{user.displayName}</span>
               <button type="button" className="live-quiet" onClick={signOut}>Sign out</button>
             </>
-          ) : <button type="button" className="live-quiet" onClick={openSignIn}>Sign in</button>}
+          ) : <button type="button" className="live-quiet" onClick={() => openSignIn()}>Sign in</button>}
           {isAdmin && <button type="button" className="live-quiet" aria-pressed={adminOpen} onClick={() => { setSelected(null); setError(''); setNotice(''); setAdminOpen(true); }}>Admin</button>}
           <button type="button" className="live-quiet" onClick={onOpenDemo}>Demo</button>
         </div>
@@ -421,6 +488,12 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
       <main className="sw-main">
         {error && <div className="live-alert error" role="alert">{error}</div>}
         {notice && <output className="live-alert success">{notice}</output>}
+        {emailEnabled && user && !isGuest && !user.emailVerified && (
+          <div className="live-alert">
+            Confirm your email address to get booking updates by email. Check your inbox, or{' '}
+            <button type="button" className="live-link" disabled={busy} onClick={() => run(() => liveApi.resendVerification(), 'Confirmation email sent. It can take a minute to arrive.')}>send the link again</button>.
+          </div>
+        )}
         {content()}
       </main>
       <footer className="live-footer">Softwave preview · no payments or streaming yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a></footer>

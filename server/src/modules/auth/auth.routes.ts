@@ -2,21 +2,26 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { env } from '../../config/env.js';
+import { emailEnabled, inBackground } from '../../lib/email.js';
 import { asyncRoute, HttpError, objectBody, requiredText } from '../../lib/http.js';
 import { prisma } from '../../lib/prisma.js';
 import {
   authRateLimit,
   clearSessionCookie,
   createSession,
+  emailRateLimit,
   guestRateLimit,
   hashPassword,
   hashSessionToken,
+  isGuestEmail,
   persistSession,
+  publicUser,
   requireAuth,
   setSessionCookie,
   sessionCookieToken,
   verifyPassword,
 } from './auth.js';
+import { redeemToken, sendPasswordReset, sendVerification } from './emailLinks.js';
 
 export const authRouter = Router();
 
@@ -25,7 +30,7 @@ const dummyHash = `scrypt$softwave-login-dummy-salt$${Buffer.alloc(64).toString(
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
 authRouter.get('/config', (_request, response) => {
-  response.json({ inviteRequired: Boolean(env.inviteCode) });
+  response.json({ inviteRequired: Boolean(env.inviteCode), emailEnabled: emailEnabled() });
 });
 
 // Lets a visitor use the app without a username or password. The account lives only
@@ -41,14 +46,7 @@ authRouter.post('/guest', guestRateLimit, asyncRoute(async (_request, response) 
     include: { roleGrants: true },
   });
   await createSession(user.id, response);
-  response.status(201).json({
-    user: {
-      id: user.id,
-      email: user.email,
-      displayName: user.displayName,
-      roles: user.roleGrants.map((grant) => grant.role),
-    },
-  });
+  response.status(201).json({ user: publicUser(user) });
 }));
 
 authRouter.post('/register', authRateLimit, asyncRoute(async (request, response) => {
@@ -85,14 +83,8 @@ authRouter.post('/register', authRateLimit, asyncRoute(async (request, response)
       return { user: createdUser, sessionToken: token };
     });
     setSessionCookie(response, sessionToken);
-    response.status(201).json({
-      user: {
-        id: user.id,
-        email: user.email,
-        displayName: user.displayName,
-        roles: user.roleGrants.map((grant) => grant.role),
-      },
-    });
+    inBackground(sendVerification(user));
+    response.status(201).json({ user: publicUser(user) });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       throw new HttpError(409, 'An account already exists for that email.');
@@ -118,14 +110,52 @@ authRouter.post('/login', authRateLimit, asyncRoute(async (request, response) =>
   }
 
   await createSession(user.id, response);
-  response.json({
-    user: {
-      id: user.id,
-      email: user.email,
-      displayName: user.displayName,
-      roles: user.roleGrants.map((grant) => grant.role),
-    },
-  });
+  response.json({ user: publicUser(user) });
+}));
+
+// Always answers the same way, so it cannot be used to find out who has an account.
+authRouter.post('/forgot-password', emailRateLimit, asyncRoute(async (request, response) => {
+  if (!emailEnabled()) throw new HttpError(503, 'Password reset by email is not switched on yet.');
+  const email = requiredText(objectBody(request.body), 'email', 'Email', 320).toLowerCase();
+  inBackground(prisma.user.findUnique({ where: { email } }).then(async (user) => {
+    if (user && !isGuestEmail(user.email)) await sendPasswordReset(user);
+  }));
+  response.status(202).json({ sent: true });
+}));
+
+authRouter.post('/reset-password', emailRateLimit, asyncRoute(async (request, response) => {
+  const body = objectBody(request.body);
+  const token = requiredText(body, 'token', 'Reset link', 100);
+  const password = body.password;
+  if (typeof password !== 'string' || password.length < 12 || password.length > 128) {
+    throw new HttpError(400, 'Password must be at least 12 characters.');
+  }
+  const userId = await redeemToken(token, 'reset');
+  const passwordHash = await hashPassword(password);
+  // The link reached their inbox, which also confirms the address. Other devices are signed out.
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { passwordHash, emailVerifiedAt: new Date() } }),
+    prisma.session.deleteMany({ where: { userId } }),
+    prisma.emailToken.deleteMany({ where: { userId } }),
+  ]);
+  await createSession(userId, response);
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { roleGrants: true } });
+  response.json({ user: publicUser(user) });
+}));
+
+authRouter.post('/verify-email', emailRateLimit, asyncRoute(async (request, response) => {
+  const token = requiredText(objectBody(request.body), 'token', 'Confirmation link', 100);
+  const userId = await redeemToken(token, 'verify');
+  await prisma.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
+  response.json({ verified: true });
+}));
+
+authRouter.post('/resend-verification', emailRateLimit, requireAuth, asyncRoute(async (request, response) => {
+  if (!emailEnabled()) throw new HttpError(503, 'Email is not switched on yet.');
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: request.authUser!.id } });
+  if (isGuestEmail(user.email)) throw new HttpError(400, 'Create an account first.');
+  if (!user.emailVerifiedAt) inBackground(sendVerification(user));
+  response.status(202).json({ sent: true });
 }));
 
 authRouter.post('/logout', asyncRoute(async (request, response) => {

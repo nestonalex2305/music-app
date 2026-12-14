@@ -104,13 +104,31 @@ to 5 MB and videos to 50 MB. Anyone with a file's link can open it, including
 files on unpublished profiles. Replaced files are not deleted, so check the
 bucket's size now and then: the Supabase free plan includes 1 GB of storage.
 
+## Turning on email
+
+Password reset, address confirmation and booking emails are sent through
+[Resend](https://resend.com), because Render's free plan blocks SMTP. Until the
+key is set, nothing is sent and the app hides these features.
+
+1. In Resend, add the domain `pulse-cares.com`, add the DNS records it shows,
+   and wait for **Verified**.
+2. Under **API Keys**, create a key with **Sending access** only.
+3. In Render, open **Environment**, add `RESEND_API_KEY`, then **Manual Deploy**.
+
+Mail comes from `Softwave <no-reply@pulse-cares.com>`. Set `EMAIL_FROM` to change
+that, and `EMAIL_REPLY_TO` if replies should reach a mailbox. Booking emails go
+only to confirmed addresses; accounts made before this was switched on see a
+banner offering to send the confirmation link. Resend limits how many emails a
+free account can send per day, so check the current limit before a launch.
+
 ## Choosing administrators
 
 Administrators get an **Admin** button for reviewing reports, marking performers
 as verified, and hiding pages, videos or releases.
 
-1. Create the account in the app first, with its own password. Email is not
-   verified yet, so never list an address before you have registered it.
+1. Create the account in the app first, with its own password. Administrator
+   access does not check that the address was confirmed, so never list one
+   before you have registered it.
 2. In Render, open **Environment**, set `ADMIN_EMAILS` to that email
    (comma-separated for more than one), then use **Manual Deploy**.
 3. Sign in with that account and check that **Admin** appears.
@@ -125,8 +143,8 @@ anyone who has its direct link. To remove a file, delete it in Supabase Storage.
 ## Opening it to everyone
 
 Delete the `INVITE_CODE` value in Render and redeploy. Before doing that, note
-that there is no email verification, password reset, privacy notice or terms of
-use yet, and that reports are only seen when an administrator signs in.
+that there is no privacy notice or terms of use yet, that password reset works
+only once email is turned on, and that reports are only seen when an administrator signs in.
 
 ## Rolling back
 

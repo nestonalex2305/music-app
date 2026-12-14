@@ -14,6 +14,9 @@ type Props = {
   onShortlist: () => void;
   onSave: (trackId: string) => void;
   onEnquire: (body: Record<string, unknown>) => void;
+  /** True for visitors and guests, who must create an account before sending an enquiry. */
+  needsAccount: boolean;
+  onAccount: (mode: 'login' | 'register') => void;
   /** Resolves to true once the report is sent. */
   onReport: (body: { reason: string; details: string; performanceId?: string }) => Promise<boolean>;
 };
@@ -127,6 +130,13 @@ export default function ProfilePage(props: Props) {
         <section id="enquiry">
           <h2>Send a booking enquiry</h2>
           <p className="live-note">An enquiry does not reserve the date. A booking is confirmed only after you accept a quote and the orchestra confirms.</p>
+          {props.needsAccount ? (
+            <div className="sw-card sw-pad">
+              <p>Create a free account to send an enquiry, so the orchestra's reply can reach you.</p>
+              <button type="button" className="live-primary" onClick={() => props.onAccount('register')}>Create an account</button>{' '}
+              <button type="button" className="live-quiet" onClick={() => props.onAccount('login')}>Sign in</button>
+            </div>
+          ) : (
           <form className="sw-card sw-pad live-form" onSubmit={enquire}>
             <label>Your name<input name="contactName" required maxLength={120} /></label>
             <label>Contact phone<input name="customerPhone" type="tel" required maxLength={40} /></label>
@@ -140,6 +150,7 @@ export default function ProfilePage(props: Props) {
             <label className="wide">Event notes<textarea name="notes" maxLength={3000} /></label>
             <button className="live-primary" disabled={props.busy}>Send enquiry</button>
           </form>
+          )}
         </section>
       )}
 

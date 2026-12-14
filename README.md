@@ -34,8 +34,9 @@ has not been applied to any database from this workspace.
 
 ## Three experiences
 
-Visitors need no username or password: the first action that has to be stored
-creates a guest account for that browser. Signing in is optional and keeps your
+Visitors need no username or password to browse, follow or save: the first of
+these that has to be stored creates a guest account for that browser. Sending a
+booking enquiry needs a registered account. Otherwise signing in is optional and keeps your
 profiles across devices. The account-backed app opens on a home screen with Artists (studio, enquiries,
 profiles and content), Events (find, compare and book) and Fans (discover and
 library). Profiles accept a tagline and pasted HTTPS photo links. Test data may
@@ -59,6 +60,8 @@ Creative Commons and need the credits listed in that folder.
 - Ask for and reply with more enquiry details, request quote changes, cancel a
   booking with a reason (releasing the date), and mark an event completed.
 - Mark orchestra dates unavailable and remove those blocks.
+- With a Resend API key: password reset, email address confirmation and booking
+  notification emails (see the deployment guide).
 - Report a page or video. Administrators (`ADMIN_EMAILS`) review reports, mark
   performers as verified, and hide pages, videos or releases.
 
@@ -79,9 +82,9 @@ affect the account-backed database.
 ## Boundaries
 
 - Audio files cannot be uploaded yet.
-- Payments, payouts, email verification, password recovery, email notifications,
-  and production music streaming are not implemented. Verification is a manual
-  decision by an administrator, not an identity check.
+- Payments, payouts and production music streaming are not implemented. A
+  performer's "Verified" mark is a manual decision by an administrator, not an
+  identity check.
 - The account-backed product is a development slice, not a production
   marketplace; use test data and a development database only.
 - The prototype AI Studio plays a synthesized tone and exports a text prompt,

@@ -12,7 +12,29 @@ export type AuthUser = {
   email: string;
   displayName: string;
   roles: string[];
+  emailVerified: boolean;
 };
+
+export function publicUser(user: {
+  id: string;
+  email: string;
+  displayName: string;
+  emailVerifiedAt: Date | null;
+  roleGrants: Array<{ role: string }>;
+}): AuthUser {
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: user.displayName,
+    roles: user.roleGrants.map((grant) => grant.role),
+    emailVerified: Boolean(user.emailVerifiedAt),
+  };
+}
+
+// Guest accounts have a made-up address that cannot receive mail.
+export function isGuestEmail(email: string): boolean {
+  return email.endsWith('@guest.softwave.invalid');
+}
 
 declare global {
   namespace Express {
@@ -111,12 +133,7 @@ export const requireAuth: RequestHandler = asyncRoute(async (request, response, 
     return;
   }
 
-  request.authUser = {
-    id: session.user.id,
-    email: session.user.email,
-    displayName: session.user.displayName,
-    roles: session.user.roleGrants.map((grant) => grant.role),
-  };
+  request.authUser = publicUser(session.user);
   next();
 });
 
@@ -127,6 +144,15 @@ export const guestRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many new visitors from this network. Try again later.' },
+});
+
+// Kept apart from sign-in attempts: these routes can send mail or take a link from an email.
+export const emailRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Try again later.' },
 });
 
 export const authRateLimit = rateLimit({

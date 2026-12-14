@@ -32,6 +32,9 @@ services:
         sync: false
       - key: SUPABASE_SECRET_KEY
         sync: false
+      # Resend API key (sending access only). Email is off without it.
+      - key: RESEND_API_KEY
+        sync: false
       # Who sees the Admin screen. Create the account first, then set this.
       - key: ADMIN_EMAILS
         sync: false

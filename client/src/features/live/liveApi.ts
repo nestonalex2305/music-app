@@ -3,6 +3,7 @@ export type LiveUser = {
   email: string;
   displayName: string;
   roles: string[];
+  emailVerified: boolean;
 };
 
 export type Track = {
@@ -164,7 +165,12 @@ export const liveApi = {
     if (!sent.ok) throw new Error('The file could not be uploaded. Check its size and type, then try again.');
     return target.publicUrl;
   },
-  authConfig: () => request<{ inviteRequired: boolean }>('/api/auth/config'),
+  authConfig: () => request<{ inviteRequired: boolean; emailEnabled: boolean }>('/api/auth/config'),
+  forgotPassword: (email: string) => request<{ sent: boolean }>('/api/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (token: string, password: string) =>
+    request<{ user: LiveUser }>('/api/auth/reset-password', { method: 'POST', body: { token, password } }),
+  verifyEmail: (token: string) => request<{ verified: boolean }>('/api/auth/verify-email', { method: 'POST', body: { token } }),
+  resendVerification: () => request<{ sent: boolean }>('/api/auth/resend-verification', { method: 'POST' }),
   register: (body: { displayName: string; email: string; password: string; inviteCode?: string }) =>
     request<{ user: LiveUser }>('/api/auth/register', { method: 'POST', body }),
   guest: () => request<{ user: LiveUser }>('/api/auth/guest', { method: 'POST' }),

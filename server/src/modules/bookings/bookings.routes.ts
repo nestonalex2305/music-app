@@ -2,7 +2,8 @@ import { Prisma, type BookingStatus } from '@prisma/client';
 import { Router } from 'express';
 import { asyncRoute, dateOnly, HttpError, objectBody, optionalText, positiveInteger, requiredText } from '../../lib/http.js';
 import { prisma } from '../../lib/prisma.js';
-import { requireAuth } from '../auth/auth.js';
+import { isGuestEmail, requireAuth } from '../auth/auth.js';
+import { notifyCustomer, notifyPerformer } from './notifications.js';
 
 export const bookingRouter = Router();
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -85,6 +86,9 @@ bookingRouter.get('/bookings', requireAuth, asyncRoute(async (request, response)
 
 bookingRouter.post('/orchestras/:id/booking-requests', requireAuth, asyncRoute(async (request, response) => {
   const customerId = currentUserId(request);
+  if (isGuestEmail(request.authUser!.email)) {
+    throw new HttpError(403, 'Create an account or sign in to send a booking enquiry.');
+  }
   const orchestra = await prisma.orchestraProfile.findFirst({
     where: { id: request.params.id, isPublished: true, hiddenAt: null },
     select: { id: true },
@@ -140,6 +144,7 @@ bookingRouter.post('/orchestras/:id/booking-requests', requireAuth, asyncRoute(a
     });
     return created;
   });
+  notifyPerformer(booking.id, customerId, 'New booking enquiry', 'You have a new booking enquiry.');
   response.status(201).json({ booking: await loadAccessibleBooking(customerId, booking.id) });
 }));
 
@@ -254,6 +259,7 @@ bookingRouter.post('/bookings/:id/quotes', requireAuth, asyncRoute(async (reques
       });
       return created;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    notifyCustomer(booking.id, userId, 'You have a quote', 'The performer sent you a quote.');
     response.status(201).json({ quote });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2034'].includes(error.code)) {
@@ -296,6 +302,7 @@ bookingRouter.post('/bookings/:id/quotes/:quoteId/accept', requireAuth, asyncRou
       });
       return { quote: acceptedQuote, booking: updated };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    notifyPerformer(booking.id, userId, 'Quote accepted', 'The customer accepted your quote. Confirm the date to complete the booking.');
     response.json({ quote: result.quote, booking: await loadAccessibleBooking(userId, result.booking.id) });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
@@ -344,6 +351,7 @@ bookingRouter.post('/bookings/:id/confirm', requireAuth, asyncRoute(async (reque
       });
       return updated;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    notifyCustomer(booking.id, userId, 'Booking confirmed', 'The performer confirmed your booking.');
     response.json({ booking: await loadAccessibleBooking(userId, confirmed.id) });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2034'].includes(error.code)) {
@@ -398,6 +406,7 @@ bookingRouter.post('/bookings/:id/request-details', requireAuth, asyncRoute(asyn
   await assertCanManage(userId, booking.orchestraProfileId);
   const note = requiredText(objectBody(request.body), 'note', 'Message', 1000);
   await changeStatus(booking.id, userId, ['ENQUIRY_RECEIVED'], 'MORE_DETAILS_REQUESTED', note);
+  notifyCustomer(booking.id, userId, 'More details needed', 'The performer asked for more details.');
   response.json({ booking: await loadAccessibleBooking(userId, booking.id) });
 }));
 
@@ -407,6 +416,7 @@ bookingRouter.post('/bookings/:id/details', requireAuth, asyncRoute(async (reque
   if (booking.customerId !== userId) throw new HttpError(404, 'Booking request not found.');
   const note = requiredText(objectBody(request.body), 'note', 'Message', 1000);
   await changeStatus(booking.id, userId, ['MORE_DETAILS_REQUESTED'], 'ENQUIRY_RECEIVED', note);
+  notifyPerformer(booking.id, userId, 'Details added', 'The customer sent the details you asked for.');
   response.json({ booking: await loadAccessibleBooking(userId, booking.id) });
 }));
 
@@ -416,6 +426,7 @@ bookingRouter.post('/bookings/:id/request-changes', requireAuth, asyncRoute(asyn
   if (booking.customerId !== userId) throw new HttpError(404, 'Booking request not found.');
   const note = requiredText(objectBody(request.body), 'note', 'Message', 1000);
   await changeStatus(booking.id, userId, ['QUOTE_SENT'], 'CHANGES_REQUESTED', note);
+  notifyPerformer(booking.id, userId, 'Quote changes requested', 'The customer asked for changes to your quote.');
   response.json({ booking: await loadAccessibleBooking(userId, booking.id) });
 }));
 
@@ -431,6 +442,8 @@ bookingRouter.post('/bookings/:id/cancel', requireAuth, asyncRoute(async (reques
     await withdrawOpenQuotes(booking.id)(transaction);
     await transaction.availabilitySlot.deleteMany({ where: { bookingRequestId: booking.id } });
   });
+  if (isCustomer) notifyPerformer(booking.id, userId, 'Booking cancelled', 'The customer cancelled this booking.');
+  else notifyCustomer(booking.id, userId, 'Booking cancelled', 'The performer cancelled this booking.');
   response.json({ booking: await loadAccessibleBooking(userId, booking.id) });
 }));
 
@@ -442,6 +455,7 @@ bookingRouter.post('/bookings/:id/complete', requireAuth, asyncRoute(async (requ
     throw new HttpError(409, 'An event cannot be marked completed before its date.');
   }
   await changeStatus(booking.id, userId, ['CONFIRMED'], 'EVENT_COMPLETED', 'Performer marked the event completed.');
+  notifyCustomer(booking.id, userId, 'Event completed', 'The performer marked your event as completed.');
   response.json({ booking: await loadAccessibleBooking(userId, booking.id) });
 }));
 
@@ -450,5 +464,6 @@ bookingRouter.post('/bookings/:id/decline', requireAuth, asyncRoute(async (reque
   const booking = await loadAccessibleBooking(userId, request.params.id);
   await assertCanManage(userId, booking.orchestraProfileId);
   await changeStatus(booking.id, userId, OPEN_STATUSES, 'DECLINED', '', withdrawOpenQuotes(booking.id));
+  notifyCustomer(booking.id, userId, 'Enquiry declined', 'The performer declined your enquiry.');
   response.json({ booking: await loadAccessibleBooking(userId, booking.id) });
 }));

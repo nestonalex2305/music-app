@@ -17,4 +17,10 @@ export const env = {
   supabaseUrl: (process.env.SUPABASE_URL ?? '').trim().replace(/\/+$/, ''),
   supabaseKey: (process.env.SUPABASE_SECRET_KEY ?? '').trim(),
   supabaseBucket: (process.env.SUPABASE_BUCKET ?? '').trim() || 'softwave-media',
+  // Email goes through Resend's HTTPS API (Render's free plan blocks SMTP). Off until the key is set.
+  resendApiKey: (process.env.RESEND_API_KEY ?? '').trim(),
+  emailFrom: (process.env.EMAIL_FROM ?? '').trim() || 'Softwave <no-reply@pulse-cares.com>',
+  emailReplyTo: (process.env.EMAIL_REPLY_TO ?? '').trim(),
+  // Address of the web app, used for the links inside emails.
+  appUrl: `${(process.env.CLIENT_ORIGIN ?? 'http://localhost:5173').replace(/\/+$/, '')}${process.env.BASE_PATH ?? '/music-app/'}`,
 };
