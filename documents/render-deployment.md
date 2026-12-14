@@ -104,11 +104,29 @@ to 5 MB and videos to 50 MB. Anyone with a file's link can open it, including
 files on unpublished profiles. Replaced files are not deleted, so check the
 bucket's size now and then: the Supabase free plan includes 1 GB of storage.
 
+## Choosing administrators
+
+Administrators get an **Admin** button for reviewing reports, marking performers
+as verified, and hiding pages, videos or releases.
+
+1. Create the account in the app first, with its own password. Email is not
+   verified yet, so never list an address before you have registered it.
+2. In Render, open **Environment**, set `ADMIN_EMAILS` to that email
+   (comma-separated for more than one), then use **Manual Deploy**.
+3. Sign in with that account and check that **Admin** appears.
+
+The setting is the whole list: it is applied each time the server starts, and an
+address you remove loses access.
+
+Hiding a page removes it from Softwave and blocks new enquiries, quotes and
+confirmations. It does not delete anything, and an uploaded file still opens for
+anyone who has its direct link. To remove a file, delete it in Supabase Storage.
+
 ## Opening it to everyone
 
 Delete the `INVITE_CODE` value in Render and redeploy. Before doing that, note
-that there is no email verification, password reset, moderation, privacy notice
-or terms of use yet.
+that there is no email verification, password reset, privacy notice or terms of
+use yet, and that reports are only seen when an administrator signs in.
 
 ## Rolling back
 

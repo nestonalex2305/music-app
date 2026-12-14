@@ -37,6 +37,12 @@ async function assertCanManage(userId: string, orchestraProfileId: string): Prom
   }
 }
 
+// A hidden orchestra cannot move a booking forward. Cancelling and declining stay open.
+async function assertNotHidden(orchestraProfileId: string): Promise<void> {
+  const orchestra = await prisma.orchestraProfile.findUnique({ where: { id: orchestraProfileId }, select: { hiddenAt: true } });
+  if (!orchestra || orchestra.hiddenAt) throw new HttpError(409, 'This orchestra is hidden by Softwave, so the booking cannot go further.');
+}
+
 async function loadAccessibleBooking(userId: string, bookingId: string) {
   const booking = await prisma.bookingRequest.findUnique({
     where: { id: bookingId },
@@ -80,7 +86,7 @@ bookingRouter.get('/bookings', requireAuth, asyncRoute(async (request, response)
 bookingRouter.post('/orchestras/:id/booking-requests', requireAuth, asyncRoute(async (request, response) => {
   const customerId = currentUserId(request);
   const orchestra = await prisma.orchestraProfile.findFirst({
-    where: { id: request.params.id, isPublished: true },
+    where: { id: request.params.id, isPublished: true, hiddenAt: null },
     select: { id: true },
   });
   if (!orchestra) throw new HttpError(404, 'Orchestra not found.');
@@ -139,7 +145,7 @@ bookingRouter.post('/orchestras/:id/booking-requests', requireAuth, asyncRoute(a
 
 bookingRouter.get('/orchestras/:id/availability', asyncRoute(async (request, response) => {
   const orchestra = await prisma.orchestraProfile.findFirst({
-    where: { id: request.params.id, isPublished: true },
+    where: { id: request.params.id, isPublished: true, hiddenAt: null },
     select: { id: true },
   });
   if (!orchestra) throw new HttpError(404, 'Orchestra not found.');
@@ -200,6 +206,7 @@ bookingRouter.post('/bookings/:id/quotes', requireAuth, asyncRoute(async (reques
   const userId = currentUserId(request);
   const booking = await loadAccessibleBooking(userId, request.params.id);
   await assertCanManage(userId, booking.orchestraProfileId);
+  await assertNotHidden(booking.orchestraProfileId);
   if (!['ENQUIRY_RECEIVED', 'MORE_DETAILS_REQUESTED', 'QUOTE_SENT', 'CHANGES_REQUESTED'].includes(booking.status)) {
     throw new HttpError(409, 'A quote cannot be sent at this booking stage.');
   }
@@ -260,6 +267,7 @@ bookingRouter.post('/bookings/:id/quotes/:quoteId/accept', requireAuth, asyncRou
   const userId = currentUserId(request);
   const booking = await loadAccessibleBooking(userId, request.params.id);
   if (booking.customerId !== userId) throw new HttpError(404, 'Booking request not found.');
+  await assertNotHidden(booking.orchestraProfileId);
 
   try {
     const result = await prisma.$transaction(async (transaction) => {
@@ -301,6 +309,7 @@ bookingRouter.post('/bookings/:id/confirm', requireAuth, asyncRoute(async (reque
   const userId = currentUserId(request);
   const booking = await loadAccessibleBooking(userId, request.params.id);
   await assertCanManage(userId, booking.orchestraProfileId);
+  await assertNotHidden(booking.orchestraProfileId);
   if (booking.status !== 'AWAITING_CONFIRMATION' || !booking.quotes.some((quote) => quote.status === 'ACCEPTED')) {
     throw new HttpError(409, 'Only a customer-accepted quote can be confirmed.');
   }

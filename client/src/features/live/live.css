@@ -128,3 +128,8 @@
 .live-footer a { color: inherit; }
 
 .live-track audio { height: 34px; max-width: 260px; }
+
+.sw-report { margin-top: 30px; }
+.sw-admin-preview { margin-top: 10px; }
+.sw-admin-preview img { max-width: 160px; border-radius: 10px; margin-right: 8px; }
+.sw-admin-preview video { max-width: 320px; }

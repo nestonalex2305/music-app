@@ -59,6 +59,8 @@ Creative Commons and need the credits listed in that folder.
 - Ask for and reply with more enquiry details, request quote changes, cancel a
   booking with a reason (releasing the date), and mark an event completed.
 - Mark orchestra dates unavailable and remove those blocks.
+- Report a page or video. Administrators (`ADMIN_EMAILS`) review reports, mark
+  performers as verified, and hide pages, videos or releases.
 
 The database schema and generated SQL migration are under `server\prisma`.
 No migration has been applied; configure and verify a development database
@@ -76,10 +78,10 @@ affect the account-backed database.
 
 ## Boundaries
 
-- Direct file/video/audio uploads are not enabled. Performance samples can
-  reference an existing HTTPS URL; no object-storage provider has been chosen.
+- Audio files cannot be uploaded yet.
 - Payments, payouts, email verification, password recovery, email notifications,
-  identity verification, and production music streaming are not implemented.
+  and production music streaming are not implemented. Verification is a manual
+  decision by an administrator, not an identity check.
 - The account-backed product is a development slice, not a production
   marketplace; use test data and a development database only.
 - The prototype AI Studio plays a synthesized tone and exports a text prompt,

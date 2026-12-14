@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adminRouter } from './modules/admin/admin.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { bookingRouter } from './modules/bookings/bookings.routes.js';
 import { musicRouter } from './modules/music/music.routes.js';
@@ -43,6 +44,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api', musicRouter);
 app.use('/api', bookingRouter);
+app.use('/api', adminRouter);
 
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API route not found.' });

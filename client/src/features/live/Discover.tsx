@@ -49,7 +49,7 @@ export default function Discover(props: Props) {
     ['Travels', (p) => p.travelArea || 'Not listed'],
     ['Languages', (p) => p.languages.join(', ') || 'Not listed'],
     ['Genres', (p) => p.genres.join(', ') || 'Not listed'],
-    ['Verification', () => 'Not verified'],
+    ['Verification', (p) => (p.verifiedAt ? 'Verified' : 'Not verified')],
   ];
 
   return (
@@ -85,7 +85,7 @@ export default function Discover(props: Props) {
             {artists.map((profile) => (
               <button type="button" className="sw-person" key={profile.id} onClick={() => props.onOpen('artist', profile.id)}>
                 <Photo className="sw-round" src={profile.imageUrl} name={profile.displayName} />
-                <strong>{profile.displayName}</strong>
+                <strong>{profile.displayName}{profile.verifiedAt ? ' ✓' : ''}</strong>
                 <small>{[profile.genres[0], profile.city].filter(Boolean).join(' · ')}</small>
                 <small>{followers(profile)} followers</small>
               </button>
@@ -106,7 +106,7 @@ export default function Discover(props: Props) {
                     <span className="sw-muted">{[profile.city, profile.ensembleSize, profile.languages.join(', ')].filter(Boolean).join(' · ')}</span>
                     <div className="sw-row">{profile.genres.map((genre) => <span className="sw-tag" key={genre}>{genre}</span>)}</div>
                     <div className="sw-price">From {formatMoney(profile.startingPriceMinor, profile.currency)}</div>
-                    <span className="sw-muted">Not verified · {own ? 'Your page' : 'Availability confirmed on enquiry'}</span>
+                    <span className="sw-muted">{profile.verifiedAt ? 'Verified ✓' : 'Not verified'} · {own ? 'Your page' : 'Availability confirmed on enquiry'}</span>
                     <div className="sw-row">
                       <button type="button" className="live-primary" onClick={() => props.onOpen('orchestra', profile.id)}>{own ? 'View page' : 'View & enquire'}</button>
                       {!own && (

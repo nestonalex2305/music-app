@@ -88,6 +88,7 @@ model User {
   bookingRequests      BookingRequest[]     @relation("BookingCustomer")
   sentQuotes           BookingQuote[]       @relation("QuoteCreator")
   bookingStatusEvents  BookingStatusEvent[]
+  reports              ContentReport[]
 
   @@map("users")
   @@schema("music")
@@ -132,6 +133,10 @@ model ArtistProfile {
   genres               String[]          @default([])
   languages            String[]          @default([])
   isPublished          Boolean           @default(false)
+  verifiedAt           DateTime?         @db.Timestamptz(3)
+  hiddenAt             DateTime?         @db.Timestamptz(3)
+  hiddenReason         String            @default("") @db.VarChar(500)
+  reports              ContentReport[]
   createdAt            DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt            DateTime          @updatedAt @db.Timestamptz(3)
   owner                User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -162,6 +167,10 @@ model OrchestraProfile {
   startingPriceMinor Int?
   currency           String               @default("INR") @db.Char(3)
   isPublished        Boolean              @default(false)
+  verifiedAt         DateTime?            @db.Timestamptz(3)
+  hiddenAt           DateTime?            @db.Timestamptz(3)
+  hiddenReason       String               @default("") @db.VarChar(500)
+  reports            ContentReport[]
   createdAt          DateTime             @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime             @updatedAt @db.Timestamptz(3)
   members            OrchestraMember[]
@@ -217,6 +226,8 @@ model Performance {
   description        String            @default("") @db.VarChar(2000)
   genre              String            @default("") @db.VarChar(100)
   status             PerformanceStatus @default(DRAFT)
+  hiddenAt           DateTime?         @db.Timestamptz(3)
+  reports            ContentReport[]
   createdAt          DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
   artistProfile      ArtistProfile?    @relation(fields: [artistProfileId], references: [id], onDelete: Cascade)
@@ -236,6 +247,7 @@ model MusicRelease {
   releaseType     String        @default("SINGLE") @db.VarChar(40)
   releaseDate     DateTime?     @db.Date
   status          ReleaseStatus @default(DRAFT)
+  hiddenAt        DateTime?     @db.Timestamptz(3)
   createdAt       DateTime      @default(now()) @db.Timestamptz(3)
   artistProfile   ArtistProfile @relation(fields: [artistProfileId], references: [id], onDelete: Cascade)
   tracks          MusicTrack[]
@@ -413,5 +425,25 @@ model AvailabilitySlot {
   @@unique([orchestraProfileId, date])
   @@index([orchestraProfileId, date])
   @@map("availability_slots")
+  @@schema("music")
+}
+
+model ContentReport {
+  id                 String            @id @default(uuid()) @db.Uuid
+  reporterId         String            @db.Uuid
+  artistProfileId    String?           @db.Uuid
+  orchestraProfileId String?           @db.Uuid
+  performanceId      String?           @db.Uuid
+  reason             String            @db.VarChar(60)
+  details            String            @default("") @db.VarChar(1000)
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  resolvedAt         DateTime?         @db.Timestamptz(3)
+  reporter           User              @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  artistProfile      ArtistProfile?    @relation(fields: [artistProfileId], references: [id], onDelete: Cascade)
+  orchestraProfile   OrchestraProfile? @relation(fields: [orchestraProfileId], references: [id], onDelete: Cascade)
+  performance        Performance?      @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+
+  @@index([resolvedAt, createdAt])
+  @@map("content_reports")
   @@schema("music")
 }

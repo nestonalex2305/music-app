@@ -32,3 +32,6 @@ services:
         sync: false
       - key: SUPABASE_SECRET_KEY
         sync: false
+      # Who sees the Admin screen. Create the account first, then set this.
+      - key: ADMIN_EMAILS
+        sync: false

@@ -126,13 +126,14 @@ musicRouter.get('/profiles', asyncRoute(async (request, response) => {
     prisma.artistProfile.findMany({
       where: {
         isPublished: true,
+        hiddenAt: null,
         ...(query ? { OR: [{ displayName: { contains: query, mode: 'insensitive' as const } }, { bio: { contains: query, mode: 'insensitive' as const } }] } : {}),
         ...(city ? { city: { contains: city, mode: 'insensitive' as const } } : {}),
         ...(artistGenreIds ? { id: { in: artistGenreIds } } : {}),
       },
       select: {
         id: true, slug: true, displayName: true, bio: true, city: true, country: true, genres: true, languages: true,
-        headline: true, imageUrl: true, coverUrl: true,
+        headline: true, imageUrl: true, coverUrl: true, verifiedAt: true,
         _count: { select: { followers: true } },
       },
       orderBy: { displayName: 'asc' },
@@ -141,6 +142,7 @@ musicRouter.get('/profiles', asyncRoute(async (request, response) => {
     prisma.orchestraProfile.findMany({
       where: {
         isPublished: true,
+        hiddenAt: null,
         ...(query ? { OR: [{ displayName: { contains: query, mode: 'insensitive' as const } }, { bio: { contains: query, mode: 'insensitive' as const } }] } : {}),
         // AND keeps this city OR from overwriting the name/bio OR above.
         ...(city ? { AND: [{ OR: [{ city: { contains: city, mode: 'insensitive' as const } }, { travelArea: { contains: city, mode: 'insensitive' as const } }] }] } : {}),
@@ -149,7 +151,7 @@ musicRouter.get('/profiles', asyncRoute(async (request, response) => {
       select: {
         id: true, slug: true, displayName: true, bio: true, city: true, country: true, travelArea: true,
         genres: true, languages: true, ensembleSize: true, startingPriceMinor: true, currency: true,
-        headline: true, imageUrl: true, coverUrl: true,
+        headline: true, imageUrl: true, coverUrl: true, verifiedAt: true,
         _count: { select: { followers: true } },
       },
       orderBy: { displayName: 'asc' },
@@ -163,11 +165,11 @@ musicRouter.get('/profiles/:kind/:id', asyncRoute(async (request, response) => {
   const kind = profileKind(request.params.kind);
   if (kind === 'artist') {
     const profile = await prisma.artistProfile.findFirst({
-      where: { id: request.params.id, isPublished: true },
+      where: { id: request.params.id, isPublished: true, hiddenAt: null },
       include: {
         _count: { select: { followers: true } },
-        performances: { where: { status: 'PUBLISHED' }, include: { mediaAsset: { select: { publicUrl: true } } }, orderBy: { createdAt: 'desc' } },
-        releases: { where: { status: 'PUBLISHED' }, include: { tracks: { orderBy: { createdAt: 'asc' } } }, orderBy: { releaseDate: 'desc' } },
+        performances: { where: { status: 'PUBLISHED', hiddenAt: null }, include: { mediaAsset: { select: { publicUrl: true } } }, orderBy: { createdAt: 'desc' } },
+        releases: { where: { status: 'PUBLISHED', hiddenAt: null }, include: { tracks: { orderBy: { createdAt: 'asc' } } }, orderBy: { releaseDate: 'desc' } },
       },
     });
     if (!profile) throw new HttpError(404, 'Profile not found.');
@@ -175,10 +177,10 @@ musicRouter.get('/profiles/:kind/:id', asyncRoute(async (request, response) => {
     return;
   }
   const profile = await prisma.orchestraProfile.findFirst({
-    where: { id: request.params.id, isPublished: true },
+    where: { id: request.params.id, isPublished: true, hiddenAt: null },
     include: {
       _count: { select: { followers: true } },
-      performances: { where: { status: 'PUBLISHED' }, include: { mediaAsset: { select: { publicUrl: true } } }, orderBy: { createdAt: 'desc' } },
+      performances: { where: { status: 'PUBLISHED', hiddenAt: null }, include: { mediaAsset: { select: { publicUrl: true } } }, orderBy: { createdAt: 'desc' } },
       servicePackages: { orderBy: { priceMinor: 'asc' } },
     },
   });
@@ -295,10 +297,15 @@ musicRouter.patch('/profiles/:kind/:id', requireAuth, asyncRoute(async (request,
   const imageUrl = imageField(body, 'imageUrl', 'Profile photo link');
   const coverUrl = imageField(body, 'coverUrl', 'Cover photo link');
 
+  const current = displayName === undefined ? null : kind === 'artist'
+    ? await prisma.artistProfile.findUnique({ where: { id: request.params.id }, select: { displayName: true } })
+    : await prisma.orchestraProfile.findUnique({ where: { id: request.params.id }, select: { displayName: true } });
+  const verifiedAt = current && current.displayName !== displayName ? null : undefined;
+
   if (kind === 'artist') {
     const profile = await prisma.artistProfile.update({
       where: { id: request.params.id },
-      data: { displayName, bio, city, country, genres, languages, isPublished, headline, imageUrl, coverUrl },
+      data: { displayName, bio, city, country, genres, languages, isPublished, headline, imageUrl, coverUrl, verifiedAt },
     });
     response.json({ profile });
     return;
@@ -314,7 +321,7 @@ musicRouter.patch('/profiles/:kind/:id', requireAuth, asyncRoute(async (request,
     where: { id: request.params.id },
     data: {
       displayName, bio, city, country, genres, languages, isPublished, travelArea, ensembleSize,
-      headline, imageUrl, coverUrl,
+      headline, imageUrl, coverUrl, verifiedAt,
       startingPriceMinor: startingPrice === undefined ? undefined : startingPrice === null ? null : Number(startingPrice),
     },
   });
@@ -421,8 +428,8 @@ musicRouter.post('/profiles/:kind/:id/follow', requireAuth, asyncRoute(async (re
   const userId = currentUserId(request);
   const kind = profileKind(request.params.kind);
   const counts = kind === 'artist'
-    ? await prisma.artistProfile.findFirst({ where: { id: request.params.id, isPublished: true }, select: { ownerId: true } })
-    : await prisma.orchestraProfile.findFirst({ where: { id: request.params.id, isPublished: true }, select: { members: { where: { userId }, select: { id: true } } } });
+    ? await prisma.artistProfile.findFirst({ where: { id: request.params.id, isPublished: true, hiddenAt: null }, select: { ownerId: true } })
+    : await prisma.orchestraProfile.findFirst({ where: { id: request.params.id, isPublished: true, hiddenAt: null }, select: { members: { where: { userId }, select: { id: true } } } });
   if (!counts) throw new HttpError(404, 'Profile not found.');
   if (kind === 'artist' && 'ownerId' in counts && counts.ownerId === userId) {
     throw new HttpError(400, 'You cannot follow your own profile.');
@@ -467,12 +474,12 @@ musicRouter.get('/me/follows', requireAuth, asyncRoute(async (request, response)
   const userId = currentUserId(request);
   const [artists, orchestras] = await prisma.$transaction([
     prisma.artistFollower.findMany({
-      where: { userId },
+      where: { userId, artistProfile: { hiddenAt: null } },
       include: { artistProfile: { include: { _count: { select: { followers: true } } } } },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.orchestraFollower.findMany({
-      where: { userId },
+      where: { userId, orchestraProfile: { hiddenAt: null } },
       include: { orchestraProfile: { include: { _count: { select: { followers: true } } } } },
       orderBy: { createdAt: 'desc' },
     }),
@@ -486,7 +493,7 @@ musicRouter.get('/me/follows', requireAuth, asyncRoute(async (request, response)
 musicRouter.get('/me/shortlist', requireAuth, asyncRoute(async (request, response) => {
   const userId = currentUserId(request);
   const shortlists = await prisma.orchestraShortlist.findMany({
-    where: { userId },
+    where: { userId, orchestraProfile: { hiddenAt: null } },
     include: { orchestraProfile: { include: { _count: { select: { followers: true } } } } },
     orderBy: { createdAt: 'asc' },
   });
@@ -496,7 +503,7 @@ musicRouter.get('/me/shortlist', requireAuth, asyncRoute(async (request, respons
 musicRouter.put('/orchestras/:id/shortlist', requireAuth, asyncRoute(async (request, response) => {
   const userId = currentUserId(request);
   const profile = await prisma.orchestraProfile.findFirst({
-    where: { id: request.params.id, isPublished: true },
+    where: { id: request.params.id, isPublished: true, hiddenAt: null },
     select: { id: true },
   });
   if (!profile) throw new HttpError(404, 'Orchestra not found.');
@@ -507,7 +514,7 @@ musicRouter.put('/orchestras/:id/shortlist', requireAuth, asyncRoute(async (requ
   if (!existing) {
     try {
       await prisma.$transaction(async (transaction) => {
-        const count = await transaction.orchestraShortlist.count({ where: { userId } });
+        const count = await transaction.orchestraShortlist.count({ where: { userId, orchestraProfile: { hiddenAt: null } } });
         if (count >= 5) throw new HttpError(409, 'Your shortlist is full. Remove one orchestra before adding another.');
         await transaction.orchestraShortlist.create({ data: { userId, orchestraProfileId: profile.id } });
       }, { isolationLevel: 'Serializable' });
@@ -535,7 +542,7 @@ musicRouter.delete('/orchestras/:id/shortlist', requireAuth, asyncRoute(async (r
 musicRouter.put('/tracks/:id/save', requireAuth, asyncRoute(async (request, response) => {
   const userId = currentUserId(request);
   const track = await prisma.musicTrack.findFirst({
-    where: { id: request.params.id, release: { status: 'PUBLISHED', artistProfile: { isPublished: true } } },
+    where: { id: request.params.id, release: { status: 'PUBLISHED', hiddenAt: null, artistProfile: { isPublished: true, hiddenAt: null } } },
     select: { id: true },
   });
   if (!track) throw new HttpError(404, 'Published track not found.');
@@ -556,7 +563,7 @@ musicRouter.delete('/tracks/:id/save', requireAuth, asyncRoute(async (request, r
 musicRouter.get('/me/saved-tracks', requireAuth, asyncRoute(async (request, response) => {
   const userId = currentUserId(request);
   const savedTracks = await prisma.savedTrack.findMany({
-    where: { userId },
+    where: { userId, track: { release: { hiddenAt: null, artistProfile: { hiddenAt: null } } } },
     include: { track: { include: { release: { include: { artistProfile: true } } } } },
     orderBy: { createdAt: 'desc' },
   });

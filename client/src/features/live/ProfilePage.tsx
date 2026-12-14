@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import type { ArtistProfile, Performance } from './liveApi';
+import { REPORT_REASONS, type ArtistProfile, type Performance } from './liveApi';
 import { asOrchestra, assetUrl, Empty, formatMoney, isVideoFile, Photo, type ProfileRef } from './ui';
 
 type Props = {
@@ -14,6 +14,8 @@ type Props = {
   onShortlist: () => void;
   onSave: (trackId: string) => void;
   onEnquire: (body: Record<string, unknown>) => void;
+  /** Resolves to true once the report is sent. */
+  onReport: (body: { reason: string; details: string; performanceId?: string }) => Promise<boolean>;
 };
 
 function PerformanceCard({ performance }: { performance: Performance }) {
@@ -50,6 +52,16 @@ export default function ProfilePage(props: Props) {
     });
   };
 
+  const report = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (await props.onReport({ reason: data.reason, details: data.details, performanceId: data.performanceId || undefined })) {
+      form.reset();
+      form.closest('details')?.removeAttribute('open');
+    }
+  };
+
   return (
     <>
       <button type="button" className="live-link sw-back" onClick={props.onBack}>← Back</button>
@@ -63,7 +75,7 @@ export default function ProfilePage(props: Props) {
             {orchestra && !props.own && <a className="live-primary" href="#enquiry">Book for an event</a>}
             {!props.own && <button type="button" className="live-secondary" aria-pressed={props.following} disabled={props.busy} onClick={props.onFollow}>{props.following ? 'Following ✓' : 'Follow'}</button>}
             {orchestra && !props.own && <button type="button" className="live-secondary" aria-pressed={props.shortlisted} disabled={props.busy} onClick={props.onShortlist}>{props.shortlisted ? 'In comparison ✓' : 'Compare'}</button>}
-            <span className="sw-muted">{followerCount} followers · Not verified{props.own ? ' · This is your page' : ''}</span>
+            <span className="sw-muted">{followerCount} followers · {profile.verifiedAt ? 'Verified ✓' : 'Not verified'}{props.own ? ' · This is your page' : ''}</span>
           </div>
         </div>
       </div>
@@ -129,6 +141,18 @@ export default function ProfilePage(props: Props) {
             <button className="live-primary" disabled={props.busy}>Send enquiry</button>
           </form>
         </section>
+      )}
+
+      {!props.own && (
+        <details className="live-editor sw-report" key={profile.id}>
+          <summary>Report this page</summary>
+          <form className="sw-card sw-pad live-form" onSubmit={report}>
+            <label>Reason<select name="reason">{REPORT_REASONS.map((reason) => <option key={reason}>{reason}</option>)}</select></label>
+            <label>About<select name="performanceId"><option value="">The whole page</option>{performances.map((performance) => <option key={performance.id} value={performance.id}>Video: {performance.title}</option>)}</select></label>
+            <label className="wide">What is wrong?<textarea name="details" maxLength={1000} /></label>
+            <button className="live-secondary" disabled={props.busy}>Send report</button>
+          </form>
+        </details>
       )}
     </>
   );

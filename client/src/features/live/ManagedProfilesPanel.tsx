@@ -102,11 +102,12 @@ export default function ManagedProfilesPanel({ profiles, availability, busy, act
           const releases = kind === 'artist' ? (profile as ArtistProfile).releases ?? [] : [];
           return (
             <article className="sw-card sw-pad" key={profile.id}>
+              {profile.hiddenAt && <p className="live-alert error">Hidden by Softwave, so visitors cannot see this page. Reason: {profile.hiddenReason}</p>}
               <div className="live-managed-heading">
                 <div>
                   <span className="sw-tag">{kind === 'artist' ? 'Artist' : 'Orchestra'}</span>
                   <h3>{profile.displayName}</h3>
-                  <p>{profile.city} · {profile.isPublished ? 'Published' : 'Private draft'}</p>
+                  <p>{[profile.city, profile.hiddenAt ? 'Hidden' : profile.isPublished ? 'Published' : 'Private draft'].filter(Boolean).join(' · ')}</p>
                 </div>
                 <button type="button" className="live-secondary" disabled={busy} onClick={() => act(() => liveApi.updateProfile(kind, profile.id, { isPublished: !profile.isPublished }), profile.isPublished ? 'Profile is now private.' : 'Profile published.')}>
                   {profile.isPublished ? 'Unpublish' : 'Publish profile'}
@@ -138,7 +139,7 @@ export default function ManagedProfilesPanel({ profiles, availability, busy, act
                 <summary>Performance videos ({profile.performances?.length ?? 0})</summary>
                 {profile.performances?.map((performance) => (
                   <div className="live-track" key={performance.id}>
-                    <span>{performance.title} · {performance.status.toLowerCase()}</span>
+                    <span>{performance.title} · {performance.status.toLowerCase()}{performance.hiddenAt ? ' · hidden by Softwave' : ''}</span>
                     <button type="button" className="live-quiet" disabled={busy} onClick={() => act(() => liveApi.updatePerformance(performance.id, { isPublished: performance.status !== 'PUBLISHED' }), 'Performance updated.')}>
                       {performance.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
                     </button>
@@ -163,7 +164,7 @@ export default function ManagedProfilesPanel({ profiles, availability, busy, act
                   <summary>Releases ({releases.length})</summary>
                   {releases.map((release) => (
                     <div className="live-track" key={release.id}>
-                      <span>{release.title} · {release.status.toLowerCase()} · {release.tracks.length} tracks</span>
+                      <span>{release.title} · {release.status.toLowerCase()} · {release.tracks.length} tracks{release.hiddenAt ? ' · hidden by Softwave' : ''}</span>
                       <button type="button" className="live-quiet" disabled={busy} onClick={() => act(() => liveApi.updateRelease(release.id, { isPublished: release.status !== 'PUBLISHED' }), 'Release updated.')}>
                         {release.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
                       </button>

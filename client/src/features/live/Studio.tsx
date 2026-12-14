@@ -54,12 +54,14 @@ export default function Studio(props: Props) {
         <div>
           <Photo className="sw-avatar" src={profile.imageUrl} name={profile.displayName} />
           <div>
-            <span className="sw-tag">{[kind === 'artist' ? 'Artist' : 'Orchestra', profile.city, profile.isPublished ? 'Published' : 'Private draft'].filter(Boolean).join(' · ')}</span>
+            <span className="sw-tag">{[kind === 'artist' ? 'Artist' : 'Orchestra', profile.city, profile.hiddenAt ? 'Hidden by Softwave' : profile.isPublished ? 'Published' : 'Private draft', profile.verifiedAt ? 'Verified' : ''].filter(Boolean).join(' · ')}</span>
             <h1>{profile.displayName}</h1>
             <p>{profile.headline || 'No tagline yet.'}</p>
           </div>
         </div>
       </div>
+
+      {profile.hiddenAt && <p className="live-alert error">Visitors cannot see this page. Reason: {profile.hiddenReason}</p>}
 
       <div className="sw-card sw-pad sw-next">
         <div>
@@ -67,7 +69,7 @@ export default function Studio(props: Props) {
           <p>{nextStep ? nextStep[1] : 'Keep your videos and availability up to date.'}</p>
         </div>
         <div className="sw-row">
-          {profile.isPublished && <button type="button" className="live-secondary" onClick={() => props.onView(active)}>View public page</button>}
+          {profile.isPublished && !profile.hiddenAt && <button type="button" className="live-secondary" onClick={() => props.onView(active)}>View public page</button>}
           <button type="button" className="live-primary" onClick={props.onManage}>Edit profile</button>
         </div>
       </div>

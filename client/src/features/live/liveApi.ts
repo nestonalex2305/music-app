@@ -19,6 +19,7 @@ export type Performance = {
   genre: string;
   status: 'DRAFT' | 'PUBLISHED';
   mediaAsset: { publicUrl: string | null } | null;
+  hiddenAt?: string | null;
 };
 
 export type ArtistProfile = {
@@ -34,9 +35,12 @@ export type ArtistProfile = {
   genres: string[];
   languages: string[];
   isPublished: boolean;
+  verifiedAt?: string | null;
+  hiddenAt?: string | null;
+  hiddenReason?: string;
   _count?: { followers: number };
   performances?: Performance[];
-  releases?: Array<{ id: string; title: string; status: string; tracks: Track[] }>;
+  releases?: Array<{ id: string; title: string; status: string; hiddenAt?: string | null; tracks: Track[] }>;
 };
 
 export type OrchestraProfile = {
@@ -57,6 +61,9 @@ export type OrchestraProfile = {
   currency: string;
   isPublished: boolean;
   membershipRole?: string;
+  verifiedAt?: string | null;
+  hiddenAt?: string | null;
+  hiddenReason?: string;
   _count?: { followers: number };
   performances?: Performance[];
   servicePackages?: Array<{ id: string; name: string; description: string; priceMinor: number | null; currency: string }>;
@@ -100,6 +107,27 @@ export type Booking = {
 
 export type BookingAction = 'request-details' | 'details' | 'request-changes' | 'cancel' | 'complete';
 
+export const REPORT_REASONS = ['Fake or impersonation', 'Offensive content', 'Copyright', 'Scam or misleading', 'Other'];
+
+export type AdminProfile = {
+  id: string;
+  displayName: string;
+  city: string;
+  isPublished: boolean;
+  verifiedAt: string | null;
+  hiddenAt: string | null;
+  hiddenReason: string;
+};
+export type AdminOverview = {
+  reports: Array<{ id: string; reason: string; details: string; createdAt: string; reportedBy: string; video: { id: string; title: string } | null; kind: ProfileKind; profile: AdminProfile }>;
+  profiles: Array<AdminProfile & { kind: ProfileKind }>;
+};
+export type AdminContent = {
+  profile: { headline: string; bio: string; imageUrl: string; coverUrl: string };
+  videos: Array<{ id: string; title: string; description: string; hiddenAt: string | null; mediaAsset: { publicUrl: string | null } | null }>;
+  releases: Array<{ id: string; title: string; hiddenAt: string | null; tracks: Array<{ title: string }> }>;
+};
+
 type RequestOptions = Omit<RequestInit, 'body'> & { body?: unknown };
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -119,6 +147,15 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 }
 
 export const liveApi = {
+  report: (kind: ProfileKind, id: string, body: { reason: string; details: string; performanceId?: string }) =>
+    request<{ reported: boolean }>(`/api/profiles/${kind}/${encodeURIComponent(id)}/reports`, { method: 'POST', body }),
+  adminOverview: () => request<AdminOverview>('/api/admin/overview'),
+  adminContent: (kind: ProfileKind, id: string) => request<AdminContent>(`/api/admin/profiles/${kind}/${encodeURIComponent(id)}/content`),
+  adminProfile: (kind: ProfileKind, id: string, body: { verified?: boolean; hidden?: boolean; reason?: string }) =>
+    request<void>(`/api/admin/profiles/${kind}/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  adminHideContent: (type: 'performances' | 'releases', id: string, hidden: boolean) =>
+    request<void>(`/api/admin/${type}/${encodeURIComponent(id)}`, { method: 'PATCH', body: { hidden } }),
+  adminResolveReport: (id: string) => request<void>(`/api/admin/reports/${encodeURIComponent(id)}/resolve`, { method: 'POST' }),
   uploadConfig: () => request<{ enabled: boolean }>('/api/uploads/config'),
   /** Sends a file to storage and returns the link to save on the profile. */
   upload: async (kind: ProfileKind, id: string, file: File): Promise<string> => {

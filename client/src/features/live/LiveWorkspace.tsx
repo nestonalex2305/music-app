@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import './live.css';
+import AdminPanel from './AdminPanel';
 import Bookings from './Bookings';
 import Discover, { type Filters } from './Discover';
 import HomePicks from './HomePicks';
@@ -58,6 +59,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const [studioId, setStudioId] = useState('');
   const [inviteRequired, setInviteRequired] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
 
   useEffect(() => {
     // If this fails the server still enforces the code, and sign-up shows its error.
@@ -173,6 +175,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const show = (nextArea: Area, nextPage = nextArea === 'home' ? '' : AREAS[nextArea].pages[0][0]) => {
     setArea(nextArea);
     setPage(nextPage);
+    setAdminOpen(false);
     setSelected(null);
     setFilters(NO_FILTERS);
     setError('');
@@ -212,6 +215,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
 
   const signOut = () => run(async () => {
     await liveApi.logout();
+    setAdminOpen(false);
     setArea('home');
     setPage('');
     setSelected(null);
@@ -314,7 +318,11 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     </>
   );
 
+  const isAdmin = Boolean(user?.roles.includes('ADMIN'));
+
   const content = () => {
+    if (adminOpen && isAdmin) return <AdminPanel busy={busy} run={run} onChanged={() => setRefreshKey((current) => current + 1)} />;
+
     if (selected) {
       const { kind, profile } = selected;
       return (
@@ -322,6 +330,10 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
           savedTrackIds={savedTrackIds} busy={busy} onBack={() => setSelected(null)}
           onFollow={() => toggleFollow(kind, profile.id)} onShortlist={() => toggleShortlist(profile.id)}
           onSave={toggleSave}
+          onReport={async (body) => {
+            if (!await ensureAccount()) return false;
+            return run(() => liveApi.report(kind, profile.id, body), 'Report sent. The Softwave team will review it.');
+          }}
           onEnquire={async (body) => {
             if (!await ensureAccount()) return;
             if (await act(() => liveApi.createBooking(profile.id, body))) {
@@ -402,6 +414,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
               <button type="button" className="live-quiet" onClick={signOut}>Sign out</button>
             </>
           ) : <button type="button" className="live-quiet" onClick={openSignIn}>Sign in</button>}
+          {isAdmin && <button type="button" className="live-quiet" aria-pressed={adminOpen} onClick={() => { setSelected(null); setError(''); setNotice(''); setAdminOpen(true); }}>Admin</button>}
           <button type="button" className="live-quiet" onClick={onOpenDemo}>Demo</button>
         </div>
       </header>

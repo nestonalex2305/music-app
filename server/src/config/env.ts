@@ -7,6 +7,8 @@ export const env = {
   sessionCookieName: 'softwave_session',
   // When set, creating an account requires this code. Leave empty to open registration.
   inviteCode: (process.env.INVITE_CODE ?? '').trim(),
+  // Accounts with these emails are administrators. Applied when the server starts.
+  adminEmails: (process.env.ADMIN_EMAILS ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean),
   // Number of reverse proxies in front of the app, so rate limits see the visitor's address.
   trustProxyHops: Number(process.env.TRUST_PROXY_HOPS ?? 0),
   // Render sets this to the service's own *.onrender.com address.
