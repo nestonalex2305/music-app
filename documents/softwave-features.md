@@ -2,12 +2,11 @@
 
 Softwave brings artists, fans and people booking live music into one web app.
 
-**Status on 14 December 2026:** live at
-<https://softwave-5uot.onrender.com>. The custom address
-`softwave.pulse-cares.com` is not connected yet. The free hosting plan sleeps
-when idle, so the first visit can take a minute. The screenshots below were taken
-from a local copy. Its names, prices and bookings are sample or test data, and
-some of the profiles shown exist only on that local copy.
+**Status on 14 December 2026:** live at <https://softwave.pulse-cares.com>. The
+free hosting plan sleeps when idle, so the first visit can take a minute. The
+screenshots below were taken from a local copy. Its names, prices and bookings
+are sample or test data, and some of the profiles shown exist only on that local
+copy.
 
 ## Contents
 
