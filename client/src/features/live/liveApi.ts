@@ -62,6 +62,8 @@ export type OrchestraProfile = {
   currency: string;
   isPublished: boolean;
   membershipRole?: string;
+  /** Example content with nobody behind it; it cannot be booked. */
+  isSample?: boolean;
   verifiedAt?: string | null;
   hiddenAt?: string | null;
   hiddenReason?: string;

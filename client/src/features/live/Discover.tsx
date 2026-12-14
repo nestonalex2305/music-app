@@ -106,9 +106,9 @@ export default function Discover(props: Props) {
                     <span className="sw-muted">{[profile.city, profile.ensembleSize, profile.languages.join(', ')].filter(Boolean).join(' · ')}</span>
                     <div className="sw-row">{profile.genres.map((genre) => <span className="sw-tag" key={genre}>{genre}</span>)}</div>
                     <div className="sw-price">From {formatMoney(profile.startingPriceMinor, profile.currency)}</div>
-                    <span className="sw-muted">{profile.verifiedAt ? 'Verified ✓' : 'Not verified'} · {own ? 'Your page' : 'Availability confirmed on enquiry'}</span>
+                    <span className="sw-muted">{profile.verifiedAt ? 'Verified ✓' : 'Not verified'} · {own ? 'Your page' : profile.isSample ? 'Sample, cannot be booked' : 'Availability confirmed on enquiry'}</span>
                     <div className="sw-row">
-                      <button type="button" className="live-primary" onClick={() => props.onOpen('orchestra', profile.id)}>{own ? 'View page' : 'View & enquire'}</button>
+                      <button type="button" className="live-primary" onClick={() => props.onOpen('orchestra', profile.id)}>{own || profile.isSample ? 'View page' : 'View & enquire'}</button>
                       {!own && (
                         <button type="button" className="live-secondary" aria-pressed={picked} disabled={props.busy} onClick={() => props.onShortlist(profile.id)}>
                           {picked ? 'Added ✓' : 'Compare'}

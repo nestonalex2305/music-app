@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import type { ArtistProfile, OrchestraProfile } from '@prisma/client';
 import { asyncRoute, HttpError, objectBody, optionalText, optionalTextList, requiredText } from '../../lib/http.js';
 import { prisma } from '../../lib/prisma.js';
+import { sampleMembers, withSampleFlag } from '../../lib/samples.js';
 import { createUpload, uploadsEnabled } from '../../lib/storage.js';
 import { requireAuth } from '../auth/auth.js';
 
@@ -153,12 +154,13 @@ musicRouter.get('/profiles', asyncRoute(async (request, response) => {
         genres: true, languages: true, ensembleSize: true, startingPriceMinor: true, currency: true,
         headline: true, imageUrl: true, coverUrl: true, verifiedAt: true,
         _count: { select: { followers: true } },
+        members: sampleMembers,
       },
       orderBy: { displayName: 'asc' },
       take: 100,
     }),
   ]);
-  response.json({ artists: artistProfiles, orchestras: orchestraProfiles });
+  response.json({ artists: artistProfiles, orchestras: orchestraProfiles.map(withSampleFlag) });
 }));
 
 musicRouter.get('/profiles/:kind/:id', asyncRoute(async (request, response) => {
@@ -182,10 +184,11 @@ musicRouter.get('/profiles/:kind/:id', asyncRoute(async (request, response) => {
       _count: { select: { followers: true } },
       performances: { where: { status: 'PUBLISHED', hiddenAt: null }, include: { mediaAsset: { select: { publicUrl: true } } }, orderBy: { createdAt: 'desc' } },
       servicePackages: { orderBy: { priceMinor: 'asc' } },
+      members: sampleMembers,
     },
   });
   if (!profile) throw new HttpError(404, 'Profile not found.');
-  response.json({ kind, profile });
+  response.json({ kind, profile: withSampleFlag(profile) });
 }));
 
 musicRouter.get('/me/profiles', requireAuth, asyncRoute(async (request, response) => {

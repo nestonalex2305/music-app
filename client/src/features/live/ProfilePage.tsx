@@ -75,7 +75,7 @@ export default function ProfilePage(props: Props) {
           <h1>{profile.displayName}</h1>
           {profile.headline && <p>{profile.headline}</p>}
           <div className="sw-row">
-            {orchestra && !props.own && <a className="live-primary" href="#enquiry">Book for an event</a>}
+            {orchestra && !props.own && !orchestra.isSample && <a className="live-primary" href="#enquiry">Book for an event</a>}
             {!props.own && <button type="button" className="live-secondary" aria-pressed={props.following} disabled={props.busy} onClick={props.onFollow}>{props.following ? 'Following ✓' : 'Follow'}</button>}
             {orchestra && !props.own && <button type="button" className="live-secondary" aria-pressed={props.shortlisted} disabled={props.busy} onClick={props.onShortlist}>{props.shortlisted ? 'In comparison ✓' : 'Compare'}</button>}
             <span className="sw-muted">{followerCount} followers · {profile.verifiedAt ? 'Verified ✓' : 'Not verified'}{props.own ? ' · This is your page' : ''}</span>
@@ -126,7 +126,9 @@ export default function ProfilePage(props: Props) {
         </section>
       )}
 
-      {orchestra && !props.own && (
+      {orchestra?.isSample && <p className="live-alert">This is a sample profile that shows how a page looks. It cannot be booked.</p>}
+
+      {orchestra && !props.own && !orchestra.isSample && (
         <section id="enquiry">
           <h2>Send a booking enquiry</h2>
           <p className="live-note">An enquiry does not reserve the date. A booking is confirmed only after you accept a quote and the orchestra confirms.</p>

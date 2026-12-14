@@ -2,6 +2,7 @@ import { Prisma, type BookingStatus } from '@prisma/client';
 import { Router } from 'express';
 import { asyncRoute, dateOnly, HttpError, objectBody, optionalText, positiveInteger, requiredText } from '../../lib/http.js';
 import { prisma } from '../../lib/prisma.js';
+import { sampleMembers } from '../../lib/samples.js';
 import { isGuestEmail, requireAuth } from '../auth/auth.js';
 import { notifyCustomer, notifyPerformer } from './notifications.js';
 
@@ -91,9 +92,10 @@ bookingRouter.post('/orchestras/:id/booking-requests', requireAuth, asyncRoute(a
   }
   const orchestra = await prisma.orchestraProfile.findFirst({
     where: { id: request.params.id, isPublished: true, hiddenAt: null },
-    select: { id: true },
+    select: { id: true, members: sampleMembers },
   });
   if (!orchestra) throw new HttpError(404, 'Orchestra not found.');
+  if (orchestra.members.length) throw new HttpError(409, 'This is a sample profile, so it cannot be booked.');
   const member = await prisma.orchestraMember.findUnique({
     where: { userId_orchestraProfileId: { userId: customerId, orchestraProfileId: orchestra.id } },
   });
