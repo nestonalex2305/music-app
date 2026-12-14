@@ -2,10 +2,12 @@
 
 Softwave brings artists, fans and people booking live music into one web app.
 
-**Status on 14 December 2026:** built and pushed to the `feature/softwave-phase1`
-branch, not yet live on `softwave.pulse-cares.com`. The screenshots below were
-taken from a local copy. Its names, prices and bookings are sample or test data,
-and some of the profiles shown exist only on that local copy.
+**Status on 14 December 2026:** live at
+<https://softwave-5uot.onrender.com>. The custom address
+`softwave.pulse-cares.com` is not connected yet. The free hosting plan sleeps
+when idle, so the first visit can take a minute. The screenshots below were taken
+from a local copy. Its names, prices and bookings are sample or test data, and
+some of the profiles shown exist only on that local copy.
 
 ## Contents
 
@@ -136,7 +138,7 @@ Its figures are simulated and stay in the browser.
 | Web app | React, TypeScript, Vite |
 | API | Node.js, Express |
 | Database | PostgreSQL with Prisma |
-| Planned hosting | One Render service, database on Supabase |
+| Hosting | One Render service, database on Supabase |
 
 Setup steps are in the [project README](../README.md) and the
 [Render deployment guide](render-deployment.md). Sample photos and recordings
