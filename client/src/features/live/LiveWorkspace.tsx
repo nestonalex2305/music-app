@@ -410,7 +410,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
         {notice && <output className="live-alert success">{notice}</output>}
         {content()}
       </main>
-      <footer className="live-footer">Softwave preview · no payments, uploads or streaming yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a></footer>
+      <footer className="live-footer">Softwave preview · no payments or streaming yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a></footer>
     </div>
   );
 }

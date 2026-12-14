@@ -47,8 +47,9 @@ Creative Commons and need the credits listed in that folder.
 - Register and sign in with persistent server-side sessions.
 - Create, edit, publish, and unpublish individual artist and orchestra profiles.
 - Discover and search published profiles; follow artists or orchestras.
-- Add live-performance metadata and hosted HTTPS video references, and manage
-  their publication state.
+- Add live performances with an uploaded video or a hosted HTTPS link, and
+  manage their publication state. Uploading photos and videos needs Supabase
+  Storage (see the deployment guide).
 - Create artist releases and track metadata, publish or unpublish releases, and
   save published tracks to a fan library.
 - Shortlist up to five orchestras for comparison.

@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { liveApi, type ArtistProfile, type ProfileKind } from './liveApi';
 import { asOrchestra, Empty, PageHead, splitList, type ProfileRef } from './ui';
 
@@ -48,7 +48,24 @@ function IdentityFields({ item, orchestraFields }: { item?: ProfileRef; orchestr
   );
 }
 
+const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
+const VIDEO_TYPES = 'video/mp4,video/webm';
+
 export default function ManagedProfilesPanel({ profiles, availability, busy, act }: Props) {
+  const [canUpload, setCanUpload] = useState(false);
+  useEffect(() => {
+    // Without storage, or if this check fails, pasting links still works.
+    liveApi.uploadConfig().then((config) => setCanUpload(config.enabled)).catch(() => undefined);
+  }, []);
+
+  const uploadPhoto = async (event: ChangeEvent<HTMLInputElement>, kind: ProfileKind, id: string, field: 'imageUrl' | 'coverUrl') => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    await act(async () => liveApi.updateProfile(kind, id, { [field]: await liveApi.upload(kind, id, file) }), 'Photo uploaded.');
+    input.value = '';
+  };
+
   const submit = async (event: FormEvent<HTMLFormElement>, action: (data: Record<string, string>) => Promise<unknown>, notice: string, reset = true) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -100,9 +117,11 @@ export default function ManagedProfilesPanel({ profiles, availability, busy, act
                 <summary>Photos and tagline</summary>
                 <form className="live-form" onSubmit={(event) => submit(event, (data) => liveApi.updateProfile(kind, profile.id, data), 'Photos and tagline saved.', false)}>
                   <label className="wide">Tagline<input name="headline" maxLength={160} defaultValue={profile.headline} placeholder="Songs of rain, rivers and home" /></label>
-                  <label className="wide">Profile photo link (HTTPS)<input name="imageUrl" maxLength={2000} defaultValue={profile.imageUrl} placeholder="https://…" /></label>
-                  <label className="wide">Cover photo link (HTTPS)<input name="coverUrl" maxLength={2000} defaultValue={profile.coverUrl} placeholder="https://…" /></label>
-                  <p className="wide live-note">Paste links to photos you have permission to use. Direct upload is not available yet.</p>
+                  {canUpload && <label className="wide">Upload profile photo (JPG, PNG or WebP, up to 5 MB)<input type="file" accept={PHOTO_TYPES} disabled={busy} onChange={(event) => uploadPhoto(event, kind, profile.id, 'imageUrl')} /></label>}
+                  <label className="wide">Profile photo link (HTTPS)<input key={profile.imageUrl} name="imageUrl" maxLength={2000} defaultValue={profile.imageUrl} placeholder="https://…" /></label>
+                  {canUpload && <label className="wide">Upload cover photo (JPG, PNG or WebP, up to 5 MB)<input type="file" accept={PHOTO_TYPES} disabled={busy} onChange={(event) => uploadPhoto(event, kind, profile.id, 'coverUrl')} /></label>}
+                  <label className="wide">Cover photo link (HTTPS)<input key={profile.coverUrl} name="coverUrl" maxLength={2000} defaultValue={profile.coverUrl} placeholder="https://…" /></label>
+                  <p className="wide live-note">{canUpload ? 'Upload or link only photos you have permission to use.' : 'Paste links to photos you have permission to use. Direct upload is not available yet.'}</p>
                   <button className="live-primary" disabled={busy}>Save</button>
                 </form>
               </details>
@@ -125,10 +144,14 @@ export default function ManagedProfilesPanel({ profiles, availability, busy, act
                     </button>
                   </div>
                 ))}
-                <form className="live-form" onSubmit={(event) => submit(event, (data) => liveApi.addPerformance(kind, profile.id, { title: data.title, genre: data.genre, description: data.description, mediaUrl: data.mediaUrl, isPublished: data.publish === 'on' }), 'Performance saved.')}>
+                <form className="live-form" onSubmit={(event) => {
+                  const file = event.currentTarget.querySelector<HTMLInputElement>('input[type="file"]')?.files?.[0];
+                  void submit(event, async (data) => liveApi.addPerformance(kind, profile.id, { title: data.title, genre: data.genre, description: data.description, mediaUrl: file ? await liveApi.upload(kind, profile.id, file) : data.mediaUrl, isPublished: data.publish === 'on' }), 'Performance saved.');
+                }}>
                   <label>Title<input name="title" required maxLength={180} /></label>
                   <label>Genre<input name="genre" maxLength={100} /></label>
-                  <label className="wide">Hosted HTTPS video link<input name="mediaUrl" type="url" pattern="https://.*" placeholder="https://…" /></label>
+                  {canUpload && <label className="wide">Upload a video (MP4 or WebM, up to 50 MB)<input type="file" accept={VIDEO_TYPES} disabled={busy} /></label>}
+                  <label className="wide">{canUpload ? 'Or a hosted HTTPS video link' : 'Hosted HTTPS video link'}<input name="mediaUrl" type="url" pattern="https://.*" placeholder="https://…" /></label>
                   <label className="wide">Description<textarea name="description" maxLength={2000} /></label>
                   <label className="live-check"><input name="publish" type="checkbox" /> Publish now</label>
                   <button className="live-secondary" disabled={busy}>Add performance</button>

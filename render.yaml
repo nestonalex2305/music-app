@@ -27,3 +27,8 @@ services:
         sync: false
       - key: INVITE_CODE
         sync: false
+      # Photo and video uploads. The secret key is entered in the dashboard.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

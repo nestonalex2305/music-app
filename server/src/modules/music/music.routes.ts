@@ -1,9 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { Prisma } from '@prisma/client';
 import type { ArtistProfile, OrchestraProfile } from '@prisma/client';
 import { asyncRoute, HttpError, objectBody, optionalText, optionalTextList, requiredText } from '../../lib/http.js';
 import { prisma } from '../../lib/prisma.js';
+import { createUpload, uploadsEnabled } from '../../lib/storage.js';
 import { requireAuth } from '../auth/auth.js';
 
 export const musicRouter = Router();
@@ -78,6 +80,30 @@ async function assertCanManageProfile(userId: string, kind: ProfileKind, id: str
   }
   if (!(await canManageOrchestra(userId, id))) throw new HttpError(404, 'Profile not found.');
 }
+
+const uploadRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many uploads. Try again later.' },
+});
+
+musicRouter.get('/uploads/config', (_request, response) => {
+  response.json({ enabled: uploadsEnabled });
+});
+
+musicRouter.post('/profiles/:kind/:id/uploads', requireAuth, uploadRateLimit, asyncRoute(async (request, response) => {
+  const userId = currentUserId(request);
+  const kind = profileKind(request.params.kind);
+  await assertCanManageProfile(userId, kind, request.params.id);
+  // Guest accounts cost nothing to make, so they may not fill the storage.
+  if (request.authUser!.email.endsWith('@guest.softwave.invalid')) {
+    throw new HttpError(403, 'Create an account to upload files.');
+  }
+  const body = objectBody(request.body);
+  response.status(201).json(await createUpload(`${kind}/${request.params.id}`, body.contentType, body.size));
+}));
 
 // Prisma cannot match array items case-insensitively, so genre matching is done in SQL.
 async function idsMatchingGenre(table: 'artist_profiles' | 'orchestra_profiles', genre: string): Promise<string[]> {

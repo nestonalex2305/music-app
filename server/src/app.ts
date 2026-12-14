@@ -19,6 +19,8 @@ app.use(helmet({
     directives: {
       'img-src': ["'self'", 'data:', 'blob:', 'https:'],
       'media-src': ["'self'", 'blob:', 'https:'],
+      // Uploads go from the browser straight to Supabase Storage.
+      'connect-src': ["'self'", ...(env.supabaseUrl ? [new URL(env.supabaseUrl).origin] : [])],
     },
   },
 }));

@@ -119,6 +119,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 }
 
 export const liveApi = {
+  uploadConfig: () => request<{ enabled: boolean }>('/api/uploads/config'),
+  /** Sends a file to storage and returns the link to save on the profile. */
+  upload: async (kind: ProfileKind, id: string, file: File): Promise<string> => {
+    const target = await request<{ uploadUrl: string; publicUrl: string }>(`/api/profiles/${kind}/${encodeURIComponent(id)}/uploads`, { method: 'POST', body: { contentType: file.type, size: file.size } });
+    const sent = await fetch(target.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
+    if (!sent.ok) throw new Error('The file could not be uploaded. Check its size and type, then try again.');
+    return target.publicUrl;
+  },
   authConfig: () => request<{ inviteRequired: boolean }>('/api/auth/config'),
   register: (body: { displayName: string; email: string; password: string; inviteCode?: string }) =>
     request<{ user: LiveUser }>('/api/auth/register', { method: 'POST', body }),

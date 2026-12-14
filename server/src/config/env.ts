@@ -11,4 +11,8 @@ export const env = {
   trustProxyHops: Number(process.env.TRUST_PROXY_HOPS ?? 0),
   // Render sets this to the service's own *.onrender.com address.
   serviceUrl: process.env.RENDER_EXTERNAL_URL ?? '',
+  // Supabase Storage holds uploaded photos and videos. Uploading is off until both are set.
+  supabaseUrl: (process.env.SUPABASE_URL ?? '').trim().replace(/\/+$/, ''),
+  supabaseKey: (process.env.SUPABASE_SECRET_KEY ?? '').trim(),
+  supabaseBucket: (process.env.SUPABASE_BUCKET ?? '').trim() || 'softwave-media',
 };
