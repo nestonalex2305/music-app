@@ -186,3 +186,7 @@
 .sw-cards .sw-person { text-align: left; }
 .sw-cards .sw-person small { font-size: 12px; }
 .sw-cards .sw-person .sw-genre { align-self: flex-start; }
+
+/* Slim reminder bar */
+.live-alert.slim { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 5px 12px; font-size: 13px; }
+.live-alert.slim .live-quiet { padding: 0 4px; font-size: 18px; line-height: 1; }

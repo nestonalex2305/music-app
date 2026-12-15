@@ -71,6 +71,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const [savedTracks, setSavedTracks] = useState<SavedTrack[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [selected, setSelected] = useState<ProfileRef | null>(null);
+  const [hideConfirm, setHideConfirm] = useState(false);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [studioId, setStudioId] = useState('');
   const [inviteRequired, setInviteRequired] = useState(false);
@@ -517,10 +518,11 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
       <main className="sw-main">
         {error && <div className="live-alert error" role="alert">{error}</div>}
         {notice && <output className="live-alert success">{notice}</output>}
-        {emailEnabled && user && !isGuest && !user.emailVerified && (
-          <div className="live-alert">
-            Confirm your email address to get booking updates by email. Check your inbox, or{' '}
-            <button type="button" className="live-link" disabled={busy} onClick={() => run(() => liveApi.resendVerification(), 'Confirmation email sent. It can take a minute to arrive.')}>send the link again</button>.
+        {emailEnabled && user && !isGuest && !user.emailVerified && !hideConfirm && (
+          <div className="live-alert slim">
+            <span>Confirm your email address to get booking updates by email. Check your inbox, or{' '}
+            <button type="button" className="live-link" disabled={busy} onClick={() => run(() => liveApi.resendVerification(), 'Confirmation email sent. It can take a minute to arrive.')}>send the link again</button>.</span>
+            <button type="button" className="live-quiet" aria-label="Hide this message" onClick={() => setHideConfirm(true)}>×</button>
           </div>
         )}
         {content()}
