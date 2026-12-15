@@ -171,3 +171,18 @@
 .sw-cards .sw-person strong { font-size: 13px; }
 @container (max-width: 900px) { .sw-people.sw-cards { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @container (max-width: 760px) { .sw-people.sw-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } .sw-hero-disc { display: none; } }
+
+/* Home v2: closer to the mockup */
+.sw-hint { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.sw-hero-card { padding: 24px 28px; }
+.sw-hero-card .sw-row { margin-top: 16px; }
+.sw-hero-card .live-primary, .sw-hero-card .live-secondary { padding: 10px 18px; }
+.sw-hero-card .live-secondary { border-color: #3b5870; color: #e0edf8; }
+.sw-hero-disc { display: grid; place-items: center; width: 145px; height: 145px; font-size: 54px; color: #fff; background: linear-gradient(145deg,#19d8c2,#136a9a 55%,#172d4e); object-fit: initial; transform: translateY(-50%) rotate(-12deg); }
+.sw-main section + section { margin-top: 22px; }
+.sw-section-head h2, #sw-picks-title { margin: 0; }
+.sw-row .sw-chip { padding: 6px 13px; font-size: 13px; }
+.sw-genre { display: inline-block; margin: 6px 10px 0; padding: 2px 6px; border-radius: 5px; background: #0c343d; color: #8fe9e0; font-size: 11px; }
+.sw-cards .sw-person { text-align: left; }
+.sw-cards .sw-person small { font-size: 12px; }
+.sw-cards .sw-person .sw-genre { align-self: flex-start; }

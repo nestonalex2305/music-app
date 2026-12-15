@@ -21,10 +21,11 @@ const savedInterests = (): string[] => {
 type Props = {
   artists: ArtistProfile[];
   onOpenProfile: (id: string) => void;
+  onViewAll: () => void;
 };
 
 /** Pick what you like, pick a matching artist, watch them perform. */
-export default function HomePicks({ artists, onOpenProfile }: Props) {
+export default function HomePicks({ artists, onOpenProfile, onViewAll }: Props) {
   const [interests, setInterests] = useState(savedInterests);
   const [chosenId, setChosenId] = useState('');
   const [detail, setDetail] = useState<ArtistProfile | null>(null);
@@ -69,6 +70,15 @@ export default function HomePicks({ artists, onOpenProfile }: Props) {
     }
   };
 
+  const clear = () => {
+    setInterests([]);
+    try {
+      localStorage.setItem(STORAGE_KEY, '[]');
+    } catch {
+      // Private browsing may refuse storage.
+    }
+  };
+
   const pauseOthers = (event: SyntheticEvent<HTMLVideoElement>) => {
     player.current?.querySelectorAll('video').forEach((video) => {
       if (video !== event.currentTarget) video.pause();
@@ -78,26 +88,35 @@ export default function HomePicks({ artists, onOpenProfile }: Props) {
   if (!artists.length) return null;
 
   return (
-    <section aria-labelledby="sw-picks-title">
-      <h2 id="sw-picks-title">What do you like to listen to?</h2>
-      {[['Language', LANGUAGES], ['Style', GENRES]].map(([label, options]) => (
-        <div className="sw-row" role="group" aria-label={label as string} key={label as string}>
-          {(options as string[]).map((option) => (
+    <>
+      <section aria-labelledby="sw-picks-title">
+        <h2 id="sw-picks-title">Find your kind of music</h2>
+        <p className="sw-hint">Choose a language or style to personalise your discovery.</p>
+        <div className="sw-row" role="group" aria-label="Languages and styles">
+          <button type="button" className={`sw-chip ${interests.length ? '' : 'on'}`} aria-pressed={!interests.length} onClick={clear}>All</button>
+          {[...LANGUAGES, ...GENRES].map((option) => (
             <button type="button" key={option} className={`sw-chip ${interests.includes(option) ? 'on' : ''}`} aria-pressed={interests.includes(option)} onClick={() => toggle(option)}>
               {option}
             </button>
           ))}
         </div>
-      ))}
-      <p>{interests.length ? 'Artists for you. Choose one to watch.' : 'Pick one or more, or choose any artist to watch.'}</p>
+      </section>
+      <section aria-labelledby="sw-artists-title">
+        <div className="sw-section-head">
+          <div>
+            <h2 id="sw-artists-title">Artists picked for you</h2>
+            <p className="sw-hint">A few voices and performers worth discovering. Choose one to watch.</p>
+          </div>
+          <button type="button" className="live-link" onClick={onViewAll}>View all artists →</button>
+        </div>
       {matches.length ? (
         <div className="sw-people sw-cards">
-          {matches.map((artist) => (
+          {matches.slice(0, 6).map((artist) => (
             <button type="button" className={`sw-person ${artist.id === chosen?.id ? 'on' : ''}`} aria-pressed={artist.id === chosen?.id} key={artist.id} onClick={() => setChosenId(artist.id)}>
               <Photo className="sw-round" src={artist.imageUrl} name={artist.displayName} />
               <strong>{artist.displayName}</strong>
-              <small>{artist.genres.join(' · ')}</small>
               <small>{artist.city}</small>
+              <span className="sw-genre">{artist.genres.join(' · ')}</span>
             </button>
           ))}
         </div>
@@ -119,6 +138,7 @@ export default function HomePicks({ artists, onOpenProfile }: Props) {
           )}
         </div>
       )}
-    </section>
+      </section>
+    </>
   );
 }

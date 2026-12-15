@@ -29,9 +29,9 @@ const AREAS: Record<Exclude<Area, 'home'>, { label: string; pages: Array<[string
 };
 
 const HOME_CARDS: Array<[Exclude<Area, 'home'>, string, string]> = [
-  ['artists', 'Meet the performers', 'See artists and orchestras, or build your own page with videos and bookings.'],
-  ['events', 'Book live music', 'Find orchestras, compare them, request quotes and confirm a date.'],
-  ['fans', 'Follow and listen', 'Discover artists, follow them and save your favourites.'],
+  ['artists', 'Meet the performers', 'Discover artists and orchestras, explore portfolios and manage bookings.'],
+  ['events', 'Book live music', 'Find performers, compare options, request quotes and plan your event.'],
+  ['fans', 'Follow and listen', 'Follow favourite artists and save their music.'],
 ];
 
 const NO_FILTERS: Filters = { q: '', city: '', genre: '' };
@@ -432,28 +432,21 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
       return (
         <>
           <section className="sw-hero-card" aria-labelledby="sw-hero-title">
-            <Photo className="sw-hero-disc" src="samples/home-artists-singer.jpg" name="" />
+            <div className="sw-hero-disc" aria-hidden="true">♫</div>
             <p className="sw-kicker">Discover · Connect · Experience</p>
-            <h1 id="sw-hero-title">One platform. Every artist. Every performance. <em>Every fan.</em></h1>
-            <p className="sw-muted">Discover extraordinary voices, find live performers and stay connected to the music you love. No sign-up needed.</p>
-            <form className="sw-hero-search" role="search" onSubmit={(event) => {
-              event.preventDefault();
-              const q = String(new FormData(event.currentTarget).get('q') ?? '').trim();
-              show('artists', 'list');
-              setFilters({ ...NO_FILTERS, q });
-            }}>
-              <input name="q" aria-label="Search artists by name" placeholder="Search artists by name" />
-              <button type="submit" className="live-primary">Search</button>
-            </form>
+            <h1 id="sw-hero-title">One platform. Every artist.<br />Every performance. <em>Every fan.</em></h1>
+            <p className="sw-muted">Discover extraordinary voices, find live performers and stay connected to the music you love.</p>
             <div className="sw-row">
-              <button type="button" className="live-secondary" onClick={() => go('artists', 'list')}>Explore artists</button>
+              <button type="button" className="live-primary" onClick={() => go('artists', 'list')}>Explore artists</button>
               <button type="button" className="live-secondary" onClick={() => go('events')}>Find live music</button>
             </div>
           </section>
-          <HomePicks artists={artists} onOpenProfile={(id) => openProfile('artist', id)} />
+          <HomePicks artists={artists} onOpenProfile={(id) => openProfile('artist', id)} onViewAll={() => go('artists', 'list')} />
           <div className="sw-section-head">
-            <h2>Explore Softwave</h2>
-            <button type="button" className="live-link" onClick={() => go('artists', 'list')}>View all artists →</button>
+            <div>
+              <h2>Explore Softwave</h2>
+              <p className="sw-hint">Choose how you want to experience music.</p>
+            </div>
           </div>
           <div className="sw-grid sw-tiles">
             {HOME_CARDS.map(([key, tag, text]) => (
@@ -463,7 +456,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
                   <span className="sw-tag">{tag}</span>
                   <h2>Softwave {AREAS[key].label}</h2>
                   <p>{text}</p>
-                  <button type="button" className="live-primary" onClick={() => go(key)}>Open {AREAS[key].label}</button>
+                  <button type="button" className="live-primary" onClick={() => go(key)}>Open {AREAS[key].label} ↗</button>
                 </div>
               </article>
             ))}
@@ -496,6 +489,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
       <header className="sw-header">
         <button type="button" className="sw-brand" onClick={() => go('home')} aria-label="Softwave home"><Brand /></button>
         <nav aria-label="Experience">
+          <button type="button" className={area === 'home' ? 'on' : ''} onClick={() => go('home')}>Home</button>
           {(Object.keys(AREAS) as Array<keyof typeof AREAS>).map((key) => (
             <button type="button" key={key} className={area === key ? 'on' : ''} onClick={() => go(key)}>{AREAS[key].label}</button>
           ))}
@@ -531,7 +525,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
         )}
         {content()}
       </main>
-      <footer className="live-footer">Softwave preview · no payments yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a> · <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">Privacy notice</a></footer>
+      <footer className="live-footer">Softwave preview · Discover artists and live performances · no payments yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a> · <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">Privacy notice</a></footer>
     </div>
   );
 }
