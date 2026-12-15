@@ -150,6 +150,7 @@ export default function ProfilePage(props: Props) {
             <label>Duration<select name="durationMinutes"><option value="">Not sure yet</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></label>
             <label>Budget (₹, optional)<input name="budget" type="number" min="0" /></label>
             <label className="wide">Event notes<textarea name="notes" maxLength={3000} /></label>
+            <p className="wide live-note">The orchestra sees your name, phone number and email address. <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">Privacy notice</a></p>
             <button className="live-primary" disabled={props.busy}>Send enquiry</button>
           </form>
           )}

@@ -314,6 +314,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
             {authMode === 'register' && inviteRequired && <label>Invite code<input name="inviteCode" required maxLength={100} autoComplete="off" /></label>}
             <button className="live-primary" disabled={busy}>{busy ? 'Please wait…' : AUTH_TEXT[authMode].button}</button>
           </form>
+          {authMode === 'register' && <p className="live-note">By creating an account you agree to how we use your information, described in the <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">privacy notice</a>.</p>}
           {authMode === 'login' && emailEnabled && <button className="live-link" type="button" onClick={() => switchTo('forgot')}>Forgot your password?</button>}
           <button className="live-link" type="button" onClick={() => switchTo(authMode === 'login' ? 'register' : 'login')}>{authMode === 'login' ? 'New to Softwave? Create an account' : authMode === 'register' ? 'Already have an account? Sign in' : 'Back to sign in'}</button>
           <button className="live-link" type="button" onClick={() => { switchTo('login'); setShowAuth(false); }}>Continue without signing in</button>
@@ -497,7 +498,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
         )}
         {content()}
       </main>
-      <footer className="live-footer">Softwave preview · no payments or streaming yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a></footer>
+      <footer className="live-footer">Softwave preview · no payments or streaming yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a> · <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">Privacy notice</a></footer>
     </div>
   );
 }
