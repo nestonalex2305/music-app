@@ -91,7 +91,7 @@ export default function HomePicks({ artists, onOpenProfile }: Props) {
       ))}
       <p>{interests.length ? 'Artists for you. Choose one to watch.' : 'Pick one or more, or choose any artist to watch.'}</p>
       {matches.length ? (
-        <div className="sw-people">
+        <div className="sw-people sw-cards">
           {matches.map((artist) => (
             <button type="button" className={`sw-person ${artist.id === chosen?.id ? 'on' : ''}`} aria-pressed={artist.id === chosen?.id} key={artist.id} onClick={() => setChosenId(artist.id)}>
               <Photo className="sw-round" src={artist.imageUrl} name={artist.displayName} />

@@ -432,6 +432,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
       return (
         <>
           <section className="sw-hero-card" aria-labelledby="sw-hero-title">
+            <Photo className="sw-hero-disc" src="samples/home-artists-singer.jpg" name="" />
             <p className="sw-kicker">Discover · Connect · Experience</p>
             <h1 id="sw-hero-title">One platform. Every artist. Every performance. <em>Every fan.</em></h1>
             <p className="sw-muted">Discover extraordinary voices, find live performers and stay connected to the music you love. No sign-up needed.</p>

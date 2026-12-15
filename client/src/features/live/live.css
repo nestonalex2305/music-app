@@ -157,3 +157,17 @@
   .sw-hero-card { padding: 20px 16px; }
   .sw-tile { grid-template-columns: 105px 1fr; }
 }
+
+/* Home: compact artist cards (six across) and hero picture, as in the mockup */
+.sw-hero-card { position: relative; }
+.sw-hero-card > :not(.sw-hero-disc) { position: relative; z-index: 1; }
+.sw-hero-disc { position: absolute; right: 48px; top: 50%; width: 190px; height: 190px; transform: translateY(-50%) rotate(-8deg); border-radius: 50%; border: 8px solid rgba(255,255,255,.1); box-shadow: 0 15px 55px rgba(16,220,197,.3); object-fit: cover; }
+.sw-people.sw-cards { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 11px; }
+.sw-cards .sw-person { overflow: hidden; padding: 0 0 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); transition: transform .2s; }
+.sw-cards .sw-person:hover { transform: translateY(-3px); border-color: #287c83; }
+.sw-cards .sw-person.on { box-shadow: inset 0 0 0 2px var(--teal); }
+.sw-cards .sw-round { width: 100%; height: 110px; aspect-ratio: auto; border-radius: 0; margin: 0 0 8px; object-fit: cover; }
+.sw-cards .sw-person strong, .sw-cards .sw-person small { padding: 0 10px; }
+.sw-cards .sw-person strong { font-size: 13px; }
+@container (max-width: 900px) { .sw-people.sw-cards { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@container (max-width: 760px) { .sw-people.sw-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } .sw-hero-disc { display: none; } }
