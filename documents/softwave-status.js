@@ -36,7 +36,7 @@ const FEATURES = [
   [4,'next','Terms of use','The rules for customers and performers. Needed before real users.','Waiting for','The business name and a contact email.'],
   [4,'later','Identity checks','Proof that an artist or orchestra is who they say. Today an administrator marks pages verified by hand.','Decide','Which documents to ask for.'],
 
-  [0,'next','Audio upload and playback','Artists upload songs and fans listen on the site.','Today','Releases list track names only.'],
+  [0,'setup','Audio upload and playback','Artists upload MP3 or M4A songs to their releases, add or remove tracks, and fans play them on the artist page.','Still needed','Add the three audio file types to the storage bucket (see the deployment guide).'],
   [3,'later','In-app messages','Customer and orchestra talk inside Softwave.','Today','There is no chat.'],
   [1,'later','One-click Accept enquiry','An orchestra accepts without sending a price quote.','Decide','Whether you want it.'],
   [2,'later','Service packages','Set lengths, equipment and prices an orchestra can list and edit.','Today','Only a starting price is shown.'],

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { liveApi, type ArtistProfile, type ProfileKind } from './liveApi';
-import { asOrchestra, Empty, PageHead, splitList, type ProfileRef } from './ui';
+import { asOrchestra, assetUrl, Empty, PageHead, splitList, type ProfileRef } from './ui';
 
 type Props = {
   profiles: ProfileRef[];
@@ -50,6 +50,7 @@ function IdentityFields({ item, orchestraFields }: { item?: ProfileRef; orchestr
 
 const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
 const VIDEO_TYPES = 'video/mp4,video/webm';
+const AUDIO_TYPES = 'audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a';
 
 export default function ManagedProfilesPanel({ profiles, availability, busy, act }: Props) {
   const [canUpload, setCanUpload] = useState(false);
@@ -63,6 +64,14 @@ export default function ManagedProfilesPanel({ profiles, availability, busy, act
     const file = input.files?.[0];
     if (!file) return;
     await act(async () => liveApi.updateProfile(kind, id, { [field]: await liveApi.upload(kind, id, file) }), 'Photo uploaded.');
+    input.value = '';
+  };
+
+  const uploadAudio = async (event: ChangeEvent<HTMLInputElement>, artistId: string, trackId: string) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    await act(async () => liveApi.updateTrack(trackId, { audioUrl: await liveApi.upload('artist', artistId, file) }), 'Audio uploaded.');
     input.value = '';
   };
 
@@ -163,11 +172,30 @@ export default function ManagedProfilesPanel({ profiles, availability, busy, act
                 <details className="live-editor">
                   <summary>Releases ({releases.length})</summary>
                   {releases.map((release) => (
-                    <div className="live-track" key={release.id}>
-                      <span>{release.title} · {release.status.toLowerCase()} · {release.tracks.length} tracks{release.hiddenAt ? ' · hidden by Softwave' : ''}</span>
-                      <button type="button" className="live-quiet" disabled={busy} onClick={() => act(() => liveApi.updateRelease(release.id, { isPublished: release.status !== 'PUBLISHED' }), 'Release updated.')}>
-                        {release.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
-                      </button>
+                    <div className="live-release" key={release.id}>
+                      <div className="live-track">
+                        <span><strong>{release.title}</strong> · {release.status.toLowerCase()} · {release.tracks.length} tracks{release.hiddenAt ? ' · hidden by Softwave' : ''}</span>
+                        <button type="button" className="live-quiet" disabled={busy} onClick={() => act(() => liveApi.updateRelease(release.id, { isPublished: release.status !== 'PUBLISHED' }), 'Release updated.')}>
+                          {release.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
+                        </button>
+                      </div>
+                      {release.tracks.map((track) => (
+                        <div className="live-track" key={track.id}>
+                          <span>{track.title}{track.audioUrl ? '' : ' · no audio yet'}</span>
+                          {track.audioUrl && <audio controls preload="none" src={assetUrl(track.audioUrl)} aria-label={`Play ${track.title}`} />}
+                          {canUpload && <label className="live-file">{track.audioUrl ? 'Replace audio' : 'Upload audio'}<input type="file" accept={AUDIO_TYPES} disabled={busy} onChange={(event) => uploadAudio(event, profile.id, track.id)} /></label>}
+                          <button type="button" className="live-quiet" disabled={busy} onClick={() => { if (window.confirm(`Remove "${track.title}"?`)) void act(() => liveApi.deleteTrack(track.id), 'Track removed.'); }}>Remove track</button>
+                        </div>
+                      ))}
+                      <form className="live-form" onSubmit={(event) => submit(event, async (data) => {
+                        const file = (event.currentTarget.elements.namedItem('audio') as HTMLInputElement | null)?.files?.[0];
+                        const { track } = await liveApi.addTrack(release.id, { title: data.title });
+                        if (file) await liveApi.updateTrack(track.id, { audioUrl: await liveApi.upload('artist', profile.id, file) });
+                      }, 'Track added.')}>
+                        <label>New track title<input name="title" required maxLength={180} /></label>
+                        {canUpload && <label>Song file (MP3 or M4A, up to 20 MB)<input name="audio" type="file" accept={AUDIO_TYPES} /></label>}
+                        <button className="live-secondary" disabled={busy}>Add track</button>
+                      </form>
                     </div>
                   ))}
                   <form className="live-form" onSubmit={(event) => submit(event, (data) => liveApi.addRelease(profile.id, { title: data.title, tracks: splitList(data.tracks), isPublished: data.publish === 'on' }), 'Release saved.')}>

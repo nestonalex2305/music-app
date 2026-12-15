@@ -514,7 +514,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
         )}
         {content()}
       </main>
-      <footer className="live-footer">Softwave preview · no payments or streaming yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a> · <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">Privacy notice</a></footer>
+      <footer className="live-footer">Softwave preview · no payments yet. <a href={`${import.meta.env.BASE_URL}samples/credits.html`} target="_blank" rel="noreferrer">Photo credits</a> · <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">Privacy notice</a></footer>
     </div>
   );
 }

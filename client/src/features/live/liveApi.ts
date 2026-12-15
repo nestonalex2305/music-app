@@ -200,6 +200,11 @@ export const liveApi = {
     request<{ release: { id: string; title: string; status: string } }>(`/api/releases/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
   addPerformance: (kind: ProfileKind, id: string, body: { title: string; description: string; genre: string; mediaUrl: string; isPublished: boolean }) =>
     request<{ performance: Performance }>(`/api/profiles/${kind}/${encodeURIComponent(id)}/performances`, { method: 'POST', body }),
+  addTrack: (releaseId: string, body: { title: string; audioUrl?: string }) =>
+    request<{ track: Track }>(`/api/releases/${encodeURIComponent(releaseId)}/tracks`, { method: 'POST', body }),
+  updateTrack: (id: string, body: { title?: string; audioUrl?: string | null }) =>
+    request<{ track: Track }>(`/api/tracks/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  deleteTrack: (id: string) => request<void>(`/api/tracks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   addRelease: (artistId: string, body: { title: string; tracks: string[]; isPublished: boolean }) =>
     request<{ release: { id: string; title: string; status: string; tracks: Track[] } }>(`/api/profiles/artist/${encodeURIComponent(artistId)}/releases`, { method: 'POST', body }),
   follow: (kind: ProfileKind, id: string, follow: boolean) =>

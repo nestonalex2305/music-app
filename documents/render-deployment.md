@@ -82,7 +82,7 @@ Sign-in works on both the subdomain and the `onrender.com` address.
   developer tools, compare the `RateLimit-Remaining` header of a failed sign-in
   on two different networks. If they share one count, raise `TRUST_PROXY_HOPS`.
 
-## Turning on photo and video uploads
+## Turning on photo, video and song uploads
 
 Uploaded files are kept in Supabase Storage, because Render's free disk is
 erased on every restart. Until these steps are done, the app only accepts
@@ -91,7 +91,9 @@ pasted links.
 1. In Supabase, open **Storage > New bucket**. Name it `softwave-media` and turn
    **Public bucket** on. Under the additional settings, limit the file size to
    50 MB and the allowed MIME types to
-   `image/jpeg, image/png, image/webp, video/mp4, video/webm`.
+   `image/jpeg, image/png, image/webp, video/mp4, video/webm, audio/mpeg, audio/mp4, audio/x-m4a`.
+   (A bucket made before songs were added needs the three `audio/` types added
+   under its settings.)
 2. Open **Project Settings > API Keys** and copy a **secret** key (or the legacy
    `service_role` key). It can read and write everything in the project, so
    enter it only in Render. Also copy the **Project URL**.
@@ -100,8 +102,8 @@ pasted links.
 4. Use **Manual Deploy**.
 
 Only signed-in accounts can upload, to profiles they manage. Photos are limited
-to 5 MB and videos to 50 MB. Anyone with a file's link can open it, including
-files on unpublished profiles. Replaced files are not deleted, so check the
+to 5 MB, songs (MP3 or M4A) to 20 MB and videos to 50 MB. Anyone with a file's link can open it, including
+files on unpublished profiles. Replaced photos and videos are not deleted, so check the
 bucket's size now and then: the Supabase free plan includes 1 GB of storage.
 
 ## Turning on email

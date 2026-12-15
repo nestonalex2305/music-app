@@ -6,7 +6,7 @@ import type { ArtistProfile, OrchestraProfile } from '@prisma/client';
 import { asyncRoute, HttpError, objectBody, optionalText, optionalTextList, requiredText } from '../../lib/http.js';
 import { prisma } from '../../lib/prisma.js';
 import { sampleMembers, withSampleFlag } from '../../lib/samples.js';
-import { createUpload, uploadsEnabled } from '../../lib/storage.js';
+import { createUpload, isOwnFile, removeFile, uploadsEnabled } from '../../lib/storage.js';
 import { requireAuth } from '../auth/auth.js';
 
 export const musicRouter = Router();
@@ -381,6 +381,63 @@ musicRouter.post('/profiles/artist/:id/releases', requireAuth, asyncRoute(async 
     include: { tracks: true },
   });
   response.status(201).json({ release });
+}));
+
+function audioLink(value: unknown): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string' || value.length > 2000) throw new HttpError(400, 'Audio must be an uploaded file or an HTTPS link.');
+  if (isOwnFile(value)) return value;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new HttpError(400, 'Audio must be an uploaded file or an HTTPS link.');
+  }
+  if (url.protocol !== 'https:') throw new HttpError(400, 'Audio link must use HTTPS.');
+  return url.toString();
+}
+
+async function ownedTrack(userId: string, id: string) {
+  const track = await prisma.musicTrack.findUnique({ where: { id }, include: { release: { include: { artistProfile: { select: { ownerId: true } } } } } });
+  if (!track || track.release.artistProfile.ownerId !== userId) throw new HttpError(404, 'Track not found.');
+  return track;
+}
+
+musicRouter.post('/releases/:id/tracks', requireAuth, asyncRoute(async (request, response) => {
+  const userId = currentUserId(request);
+  const release = await prisma.musicRelease.findUnique({
+    where: { id: request.params.id },
+    include: { artistProfile: { select: { ownerId: true } }, _count: { select: { tracks: true } } },
+  });
+  if (!release || release.artistProfile.ownerId !== userId) throw new HttpError(404, 'Release not found.');
+  if (release._count.tracks >= 30) throw new HttpError(409, 'A release can have up to 30 tracks.');
+  const body = objectBody(request.body);
+  const track = await prisma.musicTrack.create({
+    data: { releaseId: release.id, title: requiredText(body, 'title', 'Track title', 180), audioUrl: audioLink(body.audioUrl) },
+  });
+  response.status(201).json({ track });
+}));
+
+musicRouter.patch('/tracks/:id', requireAuth, asyncRoute(async (request, response) => {
+  const track = await ownedTrack(currentUserId(request), request.params.id);
+  const body = objectBody(request.body);
+  const audioUrl = body.audioUrl === undefined ? undefined : audioLink(body.audioUrl);
+  const updated = await prisma.musicTrack.update({
+    where: { id: track.id },
+    data: {
+      ...(body.title === undefined ? {} : { title: requiredText(body, 'title', 'Track title', 180) }),
+      ...(audioUrl === undefined ? {} : { audioUrl }),
+    },
+  });
+  if (audioUrl !== undefined && track.audioUrl !== updated.audioUrl) await removeFile(track.audioUrl);
+  response.json({ track: updated });
+}));
+
+musicRouter.delete('/tracks/:id', requireAuth, asyncRoute(async (request, response) => {
+  const track = await ownedTrack(currentUserId(request), request.params.id);
+  await prisma.musicTrack.delete({ where: { id: track.id } });
+  await removeFile(track.audioUrl);
+  response.status(204).end();
 }));
 
 musicRouter.patch('/performances/:id', requireAuth, asyncRoute(async (request, response) => {

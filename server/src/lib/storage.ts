@@ -11,9 +11,17 @@ const TYPES: Record<string, { extension: string; maxBytes: number }> = {
   'image/webp': { extension: 'webp', maxBytes: 5 * MB },
   'video/mp4': { extension: 'mp4', maxBytes: 50 * MB },
   'video/webm': { extension: 'webm', maxBytes: 50 * MB },
+  'audio/mpeg': { extension: 'mp3', maxBytes: 20 * MB },
+  'audio/mp4': { extension: 'm4a', maxBytes: 20 * MB },
+  'audio/x-m4a': { extension: 'm4a', maxBytes: 20 * MB },
 };
 
 export const uploadsEnabled = Boolean(env.supabaseUrl && env.supabaseKey);
+
+/** True for an address inside our own storage bucket, which is what an upload returns. */
+export function isOwnFile(value: string): boolean {
+  return uploadsEnabled && value.startsWith(`${env.supabaseUrl}/storage/v1/object/public/${env.supabaseBucket}/`);
+}
 
 /**
  * Returns a one-time address the browser can send one file to, and the address it will be
@@ -22,7 +30,7 @@ export const uploadsEnabled = Boolean(env.supabaseUrl && env.supabaseKey);
 export async function createUpload(folder: string, contentType: unknown, size: unknown) {
   if (!uploadsEnabled) throw new HttpError(503, 'File upload is not set up yet. Paste a link instead.');
   const type = typeof contentType === 'string' && Object.hasOwn(TYPES, contentType) ? TYPES[contentType] : undefined;
-  if (!type) throw new HttpError(400, 'Choose a JPG, PNG or WebP photo, or an MP4 or WebM video.');
+  if (!type) throw new HttpError(400, 'Choose a JPG, PNG or WebP photo, an MP4 or WebM video, or an MP3 or M4A song.');
   if (!Number.isSafeInteger(size) || Number(size) < 1 || Number(size) > type.maxBytes) {
     throw new HttpError(400, `That file is too large. The limit is ${type.maxBytes / MB} MB.`);
   }
@@ -62,5 +70,21 @@ export async function removeFolder(folder: string): Promise<void> {
     }
   } catch (error) {
     console.error(`Could not delete uploaded files in ${folder}.`, error);
+  }
+}
+
+/** Deletes one uploaded file, given its public address. Files that are not ours are left alone. */
+export async function removeFile(publicUrl: string | null): Promise<void> {
+  const prefix = `${env.supabaseUrl}/storage/v1/object/public/${env.supabaseBucket}/`;
+  if (!uploadsEnabled || !publicUrl?.startsWith(prefix)) return;
+  try {
+    const removed = await fetch(`${env.supabaseUrl}/storage/v1/object/${env.supabaseBucket}`, {
+      method: 'DELETE',
+      headers: { apikey: env.supabaseKey, Authorization: `Bearer ${env.supabaseKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefixes: [publicUrl.slice(prefix.length)] }),
+    });
+    if (!removed.ok) throw new Error(`removing answered ${removed.status}`);
+  } catch (error) {
+    console.error('Could not delete an uploaded file.', error);
   }
 }

@@ -128,6 +128,9 @@
 .live-footer a { color: inherit; }
 
 .live-track audio { height: 34px; max-width: 260px; }
+.live-release { margin: 14px 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.live-file { display: inline-flex; align-items: center; gap: 8px; color: var(--teal); font-size: 13px; }
+.live-file input { max-width: 190px; font-size: 12px; }
 
 .sw-report { margin-top: 30px; }
 .sw-admin-preview { margin-top: 10px; }

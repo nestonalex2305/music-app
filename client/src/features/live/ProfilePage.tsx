@@ -120,7 +120,7 @@ export default function ProfilePage(props: Props) {
                   </button>
                 </div>
               ))}
-              {!release.tracks.some((track) => track.audioUrl) && <p>Audio playback comes in a later phase.</p>}
+              {!release.tracks.some((track) => track.audioUrl) && <p>No audio has been added to this release yet.</p>}
             </div>
           )) : <Empty title="No published releases yet" />}
         </section>
