@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import './live.css';
+import AccountPanel from './AccountPanel';
 import AdminPanel from './AdminPanel';
 import Bookings from './Bookings';
 import Discover, { type Filters } from './Discover';
@@ -77,6 +78,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const [resetToken, setResetToken] = useState('');
   const [showAuth, setShowAuth] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   useEffect(() => {
     // If this fails the server still enforces the code, and sign-up shows its error.
@@ -223,6 +225,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     setArea(nextArea);
     setPage(nextPage);
     setAdminOpen(false);
+    setAccountOpen(false);
     setSelected(null);
     setFilters(NO_FILTERS);
     setError('');
@@ -276,9 +279,10 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     });
   };
 
-  const signOut = () => run(async () => {
-    await liveApi.logout();
+  /** Forgets everything that belonged to the signed-in account. */
+  const clearSession = () => {
     setAdminOpen(false);
+    setAccountOpen(false);
     setArea('home');
     setPage('');
     setSelected(null);
@@ -292,7 +296,17 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     setSavedTracks([]);
     setBookings([]);
     setUser(null);
+  };
+
+  const signOut = () => run(async () => {
+    await liveApi.logout();
+    clearSession();
   });
+
+  const deleteAccount = (password: string) => run(async () => {
+    await liveApi.deleteAccount(password);
+    clearSession();
+  }, 'Your account is deleted.');
 
   if (!authReady) return <main className="sw live-auth-screen">Loading Softwave…</main>;
 
@@ -391,6 +405,8 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
   const content = () => {
     if (adminOpen && isAdmin) return <AdminPanel busy={busy} run={run} onChanged={() => setRefreshKey((current) => current + 1)} />;
 
+    if (accountOpen && user && !isGuest) return <AccountPanel user={user} busy={busy} onDelete={deleteAccount} />;
+
     if (selected) {
       const { kind, profile } = selected;
       return (
@@ -479,11 +495,11 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
         <div className="sw-account">
           {user && !isGuest ? (
             <>
-              <span>{user.displayName}</span>
+              <button type="button" className="live-link" title="My account" aria-pressed={accountOpen} onClick={() => { setSelected(null); setAdminOpen(false); setError(''); setNotice(''); setAccountOpen(true); }}>{user.displayName}</button>
               <button type="button" className="live-quiet" onClick={signOut}>Sign out</button>
             </>
           ) : <button type="button" className="live-quiet" onClick={() => openSignIn()}>Sign in</button>}
-          {isAdmin && <button type="button" className="live-quiet" aria-pressed={adminOpen} onClick={() => { setSelected(null); setError(''); setNotice(''); setAdminOpen(true); }}>Admin</button>}
+          {isAdmin && <button type="button" className="live-quiet" aria-pressed={adminOpen} onClick={() => { setSelected(null); setError(''); setNotice(''); setAccountOpen(false); setAdminOpen(true); }}>Admin</button>}
           <button type="button" className="live-quiet" onClick={onOpenDemo}>Demo</button>
         </div>
       </header>

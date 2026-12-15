@@ -21,6 +21,7 @@ import {
   sessionCookieToken,
   verifyPassword,
 } from './auth.js';
+import { deleteAccount } from './deleteAccount.js';
 import { redeemToken, sendPasswordReset, sendVerification } from './emailLinks.js';
 
 export const authRouter = Router();
@@ -163,6 +164,17 @@ authRouter.post('/logout', asyncRoute(async (request, response) => {
   if (token) {
     await prisma.session.deleteMany({ where: { tokenHash: hashSessionToken(token) } });
   }
+  clearSessionCookie(response);
+  response.status(204).end();
+}));
+
+authRouter.post('/delete-account', authRateLimit, requireAuth, asyncRoute(async (request, response) => {
+  const password = objectBody(request.body).password;
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: request.authUser!.id } });
+  if (typeof password !== 'string' || password.length > 128 || !await verifyPassword(password, user.passwordHash)) {
+    throw new HttpError(403, 'That password is not correct.');
+  }
+  await deleteAccount(user.id);
   clearSessionCookie(response);
   response.status(204).end();
 }));

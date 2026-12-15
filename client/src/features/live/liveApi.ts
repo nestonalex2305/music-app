@@ -159,6 +159,7 @@ export const liveApi = {
   adminHideContent: (type: 'performances' | 'releases', id: string, hidden: boolean) =>
     request<void>(`/api/admin/${type}/${encodeURIComponent(id)}`, { method: 'PATCH', body: { hidden } }),
   adminResolveReport: (id: string) => request<void>(`/api/admin/reports/${encodeURIComponent(id)}/resolve`, { method: 'POST' }),
+  deleteAccount: (password: string) => request<void>('/api/auth/delete-account', { method: 'POST', body: { password } }),
   uploadConfig: () => request<{ enabled: boolean }>('/api/uploads/config'),
   /** Sends a file to storage and returns the link to save on the profile. */
   upload: async (kind: ProfileKind, id: string, file: File): Promise<string> => {

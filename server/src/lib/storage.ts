@@ -40,3 +40,27 @@ export async function createUpload(folder: string, contentType: unknown, size: u
   }
   return { uploadUrl: `${storage}${signed.url}`, publicUrl: `${storage}/object/public/${path}` };
 }
+
+/** Deletes every uploaded file in a folder. Never throws: the account is already gone. */
+export async function removeFolder(folder: string): Promise<void> {
+  if (!uploadsEnabled) return;
+  const storage = `${env.supabaseUrl}/storage/v1/object`;
+  const headers = { apikey: env.supabaseKey, Authorization: `Bearer ${env.supabaseKey}`, 'Content-Type': 'application/json' };
+  try {
+    for (;;) {
+      const listed = await fetch(`${storage}/list/${env.supabaseBucket}`, {
+        method: 'POST', headers, body: JSON.stringify({ prefix: folder, limit: 100 }),
+      });
+      if (!listed.ok) throw new Error(`listing answered ${listed.status}`);
+      const files = await listed.json() as Array<{ name: string }>;
+      if (!files.length) return;
+      const removed = await fetch(`${storage}/${env.supabaseBucket}`, {
+        method: 'DELETE', headers, body: JSON.stringify({ prefixes: files.map((file) => `${folder}/${file.name}`) }),
+      });
+      if (!removed.ok) throw new Error(`removing answered ${removed.status}`);
+      if (files.length < 100) return;
+    }
+  } catch (error) {
+    console.error(`Could not delete uploaded files in ${folder}.`, error);
+  }
+}

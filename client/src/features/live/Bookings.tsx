@@ -39,7 +39,7 @@ export default function Bookings({ asCustomer, bookings, busy, act }: Props) {
               <span className={`live-status ${booking.status.toLowerCase()}`}>{formatStatus(booking.status)}</span>
             </div>
             <p>Music: {booking.musicPreference || 'Not specified'}{booking.durationMinutes ? ` · ${booking.durationMinutes} minutes` : ''}</p>
-            {!asCustomer && <p>Customer contact: {booking.customer.email} · {booking.customerPhone}</p>}
+            {!asCustomer && <p>Customer contact: {booking.customer.email.endsWith('@deleted.softwave.invalid') ? 'account deleted' : `${booking.customer.email} · ${booking.customerPhone}`}</p>}
             {booking.notes && <p>{booking.notes}</p>}
 
             {booking.quotes.map((quote) => (

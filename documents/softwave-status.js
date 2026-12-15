@@ -31,6 +31,7 @@ const FEATURES = [
   [4,'live','Report a page','Visitors report a page or video.','Try it','Use the report option on a profile.'],
   [4,'setup','Admin screen','Review reports, verify performers, hide pages or videos.','Still needed','An administrator account set up on the live site.'],
   [4,'setup','Test data on the live site','A practice orchestra is public and can be booked.','Still needed','Remove it before real users arrive.'],
+  [3,'live','Delete my account','People remove their own account and pages. Finished bookings stay without their personal details.','Try it','Sign in, then click your name at the top right.'],
   [4,'setup','Privacy notice','What is collected, why, who sees it and your rights. Linked from the footer, sign-up and enquiry form.','Still needed','The business name, a contact email and a lawyer\'s check.'],
   [4,'next','Terms of use','The rules for customers and performers. Needed before real users.','Waiting for','The business name and a contact email.'],
   [4,'later','Identity checks','Proof that an artist or orchestra is who they say. Today an administrator marks pages verified by hand.','Decide','Which documents to ask for.'],
