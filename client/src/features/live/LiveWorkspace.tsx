@@ -22,13 +22,13 @@ type Area = 'home' | 'artists' | 'events' | 'fans';
 type SavedTrack = { track: Track & { release: { title: string; artistProfile: ArtistProfile } } };
 
 const AREAS: Record<Exclude<Area, 'home'>, { label: string; pages: Array<[string, string]> }> = {
-  artists: { label: 'Artists', pages: [['studio', 'My studio'], ['enquiries', 'Enquiries'], ['manage', 'Profiles & content']] },
+  artists: { label: 'Artists', pages: [['list', 'All artists'], ['studio', 'My studio'],['enquiries', 'Enquiries'], ['manage', 'Profiles & content']] },
   events: { label: 'Events', pages: [['find', 'Find performers'], ['bookings', 'My bookings']] },
   fans: { label: 'Fans', pages: [['discover', 'Discover'], ['library', 'Library']] },
 };
 
 const HOME_CARDS: Array<[Exclude<Area, 'home'>, string, string]> = [
-  ['artists', 'Build your identity', 'Profiles, portfolios, performance videos, bookings and your audience.'],
+  ['artists', 'Meet the performers', 'See artists and orchestras, or build your own page with videos and bookings.'],
   ['events', 'Book live music', 'Find orchestras, compare them, request quotes and confirm a date.'],
   ['fans', 'Follow and listen', 'Discover artists, follow them and save your favourites.'],
 ];
@@ -232,7 +232,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
 
   const go = (nextArea: Area, nextPage = nextArea === 'home' ? '' : AREAS[nextArea].pages[0][0]) => {
     // The studio, bookings and library are stored against an account.
-    const needsAccount = nextArea === 'artists' || nextPage === 'bookings' || nextPage === 'library';
+    const needsAccount = ['studio', 'enquiries', 'manage', 'bookings', 'library'].includes(nextPage);
     if (!needsAccount) return show(nextArea, nextPage);
     void ensureAccount().then((ready) => { if (ready) show(nextArea, nextPage); });
   };
@@ -439,6 +439,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     }
 
     if (area === 'artists') {
+      if (page === 'list') return discover('Softwave Artists', ['artist', 'orchestra']);
       if (page === 'enquiries') return <Bookings asCustomer={false} bookings={bookings.filter((booking) => ownOrchestraIds.has(booking.orchestraProfile.id))} busy={busy} act={act} />;
       if (page === 'manage') return <ManagedProfilesPanel profiles={myProfiles} availability={availability} busy={busy} act={act} />;
       return (
