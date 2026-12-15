@@ -11,6 +11,7 @@ const AREAS = ['Visitors and fans', 'Booking', 'Artists and orchestras', 'Accoun
 const FEATURES = [
   [0,'live','Browse without signing up','Anyone can look around and watch performances.','Try it','Open the home page.','01-home'],
   [0,'live','Pick languages and styles','Visitors choose Tamil, Telugu or Hindi and a style, then watch matching artists.','Try it','Home page, choose an interest.','02-watch-artist'],
+  [0,'live','New home page with search','A welcome banner, name search, quick links to artists and live music, and compact cards for Artists, Events and Fans.','Try it','Open the home page.'],
   [0,'live','Artist and orchestra list','Search by name, city and style.','Try it','Open Artists, or Open Fans.','04-discover-artists'],
   [0,'live','Artist pages','Photo, biography, videos and release track names.','Try it','Click any artist in the list.','03-artist-profile'],
   [0,'live','Follow and save','Follow performers and save tracks to a library.','Try it','Open Fans, then Library.'],

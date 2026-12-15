@@ -431,17 +431,33 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     if (area === 'home') {
       return (
         <>
-          <PageHead title="One platform. Every artist. Every performance. Every fan.">Pick what you like and watch artists perform. No sign-up needed.</PageHead>
+          <section className="sw-hero-card" aria-labelledby="sw-hero-title">
+            <p className="sw-kicker">Discover · Connect · Experience</p>
+            <h1 id="sw-hero-title">One platform. Every artist. Every performance. <em>Every fan.</em></h1>
+            <p className="sw-muted">Discover extraordinary voices, find live performers and stay connected to the music you love. No sign-up needed.</p>
+            <form className="sw-hero-search" role="search" onSubmit={(event) => {
+              event.preventDefault();
+              const q = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+              show('artists', 'list');
+              setFilters({ ...NO_FILTERS, q });
+            }}>
+              <input name="q" aria-label="Search artists by name" placeholder="Search artists by name" />
+              <button type="submit" className="live-primary">Search</button>
+            </form>
+            <div className="sw-row">
+              <button type="button" className="live-secondary" onClick={() => go('artists', 'list')}>Explore artists</button>
+              <button type="button" className="live-secondary" onClick={() => go('events')}>Find live music</button>
+            </div>
+          </section>
           <HomePicks artists={artists} onOpenProfile={(id) => openProfile('artist', id)} />
-          <h2>Explore Softwave</h2>
-          <div className="sw-grid">
+          <div className="sw-section-head">
+            <h2>Explore Softwave</h2>
+            <button type="button" className="live-link" onClick={() => go('artists', 'list')}>View all artists →</button>
+          </div>
+          <div className="sw-grid sw-tiles">
             {HOME_CARDS.map(([key, tag, text]) => (
-              <article className="sw-card" key={key}>
-                {key === 'fans' ? <Photo className="sw-wide" src="samples/home-fans.jpg" name={AREAS[key].label} /> : (
-                  <div className="sw-collage">
-                    {['', '-singer', '-western'].map((part) => <Photo key={part} src={`samples/home-${key}${part}.jpg`} name={part ? '' : AREAS[key].label} />)}
-                  </div>
-                )}
+              <article className="sw-card sw-tile" key={key}>
+                <Photo className="sw-tile-photo" src={`samples/home-${key}.jpg`} name={AREAS[key].label} />
                 <div className="sw-pad">
                   <span className="sw-tag">{tag}</span>
                   <h2>Softwave {AREAS[key].label}</h2>
@@ -478,13 +494,13 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
     <div className="sw live-shell">
       <header className="sw-header">
         <button type="button" className="sw-brand" onClick={() => go('home')} aria-label="Softwave home"><Brand /></button>
+        <nav aria-label="Experience">
+          {(Object.keys(AREAS) as Array<keyof typeof AREAS>).map((key) => (
+            <button type="button" key={key} className={area === key ? 'on' : ''} onClick={() => go(key)}>{AREAS[key].label}</button>
+          ))}
+        </nav>
         {area !== 'home' && (
           <>
-            <nav aria-label="Experience">
-              {(Object.keys(AREAS) as Array<keyof typeof AREAS>).map((key) => (
-                <button type="button" key={key} className={area === key ? 'on' : ''} onClick={() => go(key)}>{AREAS[key].label}</button>
-              ))}
-            </nav>
             <nav aria-label={`${AREAS[area].label} pages`}>
               {AREAS[area].pages.map(([key, label]) => (
                 <button type="button" key={key} className={page === key && !selected ? 'on' : ''} onClick={() => go(area, key)}>{label}</button>
