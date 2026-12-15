@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Softwave: status and upcoming features</title>
+<style>
+:root{--bg:#090d1f;--panel:#141c31;--line:#2a3450;--text:#e8ecf8;--muted:#a9b4d0;--teal:#14d9c4;--live:#3ddc84;--setup:#ffc24b;--next:#4ab8ff;--later:#b79cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:40px 20px 70px}
+h1{margin:0 0 8px;font-size:clamp(30px,6vw,46px);line-height:1.15}
+h1 span{color:var(--teal)}
+a{color:var(--teal)}
+p{margin:6px 0;color:var(--muted)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:26px 0 18px}
+.tile{padding:14px 16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px}
+.tile b{display:block;font-size:34px;line-height:1.2;color:var(--c)}
+.tile[aria-pressed=true]{background:#1d2945;border-color:var(--c)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.chip{padding:4px 14px;background:transparent;border:1px solid var(--line);border-radius:20px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#07111f;font-weight:600}
+input{flex:1;min-width:180px;padding:7px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+h2{margin:30px 0 10px;font-size:22px}
+details{margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px}
+summary{display:flex;gap:12px;align-items:center;padding:12px 16px;list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--muted)}
+details[open] summary::before{content:"▾"}
+summary strong{flex:1;font-weight:600}
+.badge{padding:1px 10px;border:1px solid var(--c);border-radius:20px;color:var(--c);font-size:13px;white-space:nowrap}
+.body{padding:0 16px 14px 40px}
+.body dt{margin-top:8px;font-size:13px;color:var(--teal)}
+.body dd{margin:0;color:var(--muted)}
+.shot{display:block;margin-top:12px;padding:0;background:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in}
+.shot img{display:block;width:240px;max-width:100%;height:150px;object-fit:cover;object-position:top}
+dialog{width:min(1200px,96vw);max-height:94vh;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:zoom-out}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog img{display:block;width:100%}
+#empty{margin-top:30px}
+@media print{.tools,.tiles{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Soft<span>wave</span>: where we are</h1>
+<p>Status on 15 December 2026. Live at <a href="https://softwave.pulse-cares.com">softwave.pulse-cares.com</a>.</p>
+<p>Click a box to show one status. Click a feature to see details. Screenshots are from a local copy with sample data.</p>
+<div class="tiles" id="tiles"></div>
+<div class="tools" id="areas"></div>
+<div class="tools">
+  <input id="search" type="search" placeholder="Search features" aria-label="Search features">
+  <button type="button" class="chip" id="expand">Open all</button>
+</div>
+<div id="list"></div>
+<p id="empty" hidden>No features match.</p>
+<noscript><p>Turn on JavaScript to see the feature list.</p></noscript>
+</main>
+<dialog id="zoom"><img id="zoomed" alt=""></dialog>
+<script>
+const STATUS = {
+  live: ['Live', 'var(--live)'],
+  setup: ['Needs setup or a check', 'var(--setup)'],
+  next: ['Planned next', 'var(--next)'],
+  later: ['Later ideas', 'var(--later)'],
+};
+const AREAS = ['Visitors and fans', 'Booking', 'Artists and orchestras', 'Accounts and email', 'Admin and trust', 'Money'];
+
+// area, status, title, what it is, label for the second line, second line, screenshot
+const FEATURES = [
+  [0,'live','Browse without signing up','Anyone can look around and watch performances.','Try it','Open the home page.','01-home'],
+  [0,'live','Pick languages and styles','Visitors choose Tamil, Telugu or Hindi and a style, then watch matching artists.','Try it','Home page, choose an interest.','02-watch-artist'],
+  [0,'live','Artist and orchestra list','Search by name, city and style.','Try it','Open Artists, or Open Fans.','04-discover-artists'],
+  [0,'live','Artist pages','Photo, biography, videos and release track names.','Try it','Click any artist in the list.','03-artist-profile'],
+  [0,'live','Follow and save','Follow performers and save tracks to a library.','Try it','Open Fans, then Library.'],
+
+  [1,'live','Find and compare orchestras','Starting price, ensemble size, city and languages, with a side-by-side comparison of 3 to 5.','Try it','Open Events, then Find performers.','07-compare'],
+  [1,'live','Booking enquiry','A signed-in customer sends date, city, guest count, music preference and budget.','Good to know','Sample orchestras cannot be booked.','06-orchestra-profile'],
+  [1,'live','Quote, accept and confirm','The orchestra sends a quote, the customer accepts, the orchestra confirms the date.','Try it','Customer: My bookings. Orchestra: Enquiries.','11-enquiry-quote-form'],
+  [1,'live','Other booking steps','Ask for more details, request changes, decline, cancel and mark the event complete.','Good to know','Each step is recorded in the booking activity.','13-confirmed'],
+
+  [2,'live','Studio dashboard','Followers, new enquiries and what to improve next.','Try it','Open Artists, then My studio.','09-studio'],
+  [2,'live','Profiles and content','Manage several profiles, publish them, add videos and releases, block dates.','Try it','Open Artists, then Profiles & content.','10-profiles-content'],
+  [2,'setup','Upload photos and videos','The upload feature is built. It is switched off on the live site, where owners paste links instead.','Still needed','A softwave-media storage bucket in Supabase, and its two settings in Render.'],
+
+  [3,'live','Accounts and invite code','Sign up with an invite code, sign in, sign out.','Try it','Use Sign in at the top right.','08-sign-up'],
+  [3,'setup','Password reset and email confirmation','Links are sent by email. Email is switched on for the live site.','Still needed','Confirm that a real email arrives in an inbox.'],
+  [3,'setup','Booking emails','Customers and orchestras are emailed when a booking changes.','Still needed','One real booking between two confirmed email addresses.'],
+
+  [4,'live','Report a page','Visitors report a page or video.','Try it','Use the report option on a profile.'],
+  [4,'setup','Admin screen','Review reports, verify performers, hide pages or videos.','Still needed','The administrator address set in Render (ADMIN_EMAILS).'],
+  [4,'setup','Test data on the live site','Test Orchestra is public and can be booked.','Still needed','Remove it before real users arrive.'],
+  [4,'next','Privacy notice and terms','Pages explaining what is collected and the rules of use. Needed before real users.','Waiting for','The business name and a contact email. A lawyer should check the text.'],
+  [4,'later','Identity checks','Proof that an artist or orchestra is who they say. Today an administrator marks pages verified by hand.','Decide','Which documents to ask for.'],
+
+  [0,'next','Audio upload and playback','Artists upload songs and fans listen on the site.','Today','Releases list track names only.'],
+  [3,'later','In-app messages','Customer and orchestra talk inside Softwave.','Today','There is no chat.'],
+  [1,'later','One-click Accept enquiry','An orchestra accepts without sending a price quote.','Decide','Whether you want it.'],
+  [2,'later','Service packages','Set lengths, equipment and prices an orchestra can list and edit.','Today','Only a starting price is shown.'],
+  [0,'later','Recommendations and history','Listening history, suggestions and new-release alerts.','From','The original roadmap.'],
+  [0,'later','Events, tickets and merchandise','Event listings, ticket interest and an artist store.','Depends on','Payments.'],
+  [2,'later','Industry workspaces','Tools for music directors, venues, event organisers and brands.','Today','Shown only in the Demo, with made-up figures.'],
+
+  [5,'next','Payments and payouts','Customers pay an advance and orchestras receive the money.','Waiting for','A payment gateway account such as Razorpay. Business verification takes time.'],
+  [5,'later','Fan support and memberships','Supporter plans and earnings statements for artists.','Depends on','Payments.'],
+];
+
+const state = { status: '', area: -1, q: '' };
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+function zoom(name, title) {
+  $('zoomed').src = `screenshots/${name}.jpg`;
+  $('zoomed').alt = title;
+  $('zoom').showModal();
+}
+
+function card([, status, title, what, label, extra, shot]) {
+  const body = el('div', { className: 'body' }, el('p', { textContent: what }), el('dl', {}, el('dt', { textContent: label }), el('dd', { textContent: extra })));
+  if (shot) {
+    const button = el('button', { type: 'button', className: 'shot' }, el('img', { src: `screenshots/${shot}.jpg`, alt: `Screenshot: ${title}`, loading: 'lazy' }));
+    button.addEventListener('click', () => zoom(shot, title));
+    body.append(button);
+  }
+  const node = el('details', {}, el('summary', {}, el('strong', { textContent: title }), el('span', { className: 'badge', textContent: STATUS[status][0] })), body);
+  node.style.setProperty('--c', STATUS[status][1]);
+  return node;
+}
+
+function render() {
+  const q = state.q.toLowerCase();
+  const shown = FEATURES.filter((f) => (!state.status || f[1] === state.status)
+    && (state.area < 0 || f[0] === state.area)
+    && (f[2] + ' ' + f[3]).toLowerCase().includes(q));
+  $('list').replaceChildren(...AREAS.flatMap((name, area) => {
+    const rows = shown.filter((f) => f[0] === area);
+    return rows.length ? [el('h2', { textContent: name }), ...rows.map(card)] : [];
+  }));
+  $('empty').hidden = shown.length > 0;
+  $('expand').textContent = 'Open all';
+  for (const tile of $('tiles').children) tile.setAttribute('aria-pressed', tile.dataset.key === state.status);
+  for (const chip of $('areas').children) chip.setAttribute('aria-pressed', Number(chip.dataset.key) === state.area);
+}
+
+for (const [key, [label, colour]] of Object.entries(STATUS)) {
+  const tile = el('button', { type: 'button', className: 'tile' }, el('b', { textContent: FEATURES.filter((f) => f[1] === key).length }), label);
+  tile.dataset.key = key;
+  tile.style.setProperty('--c', colour);
+  tile.addEventListener('click', () => { state.status = state.status === key ? '' : key; render(); });
+  $('tiles').append(tile);
+}
+['All areas', ...AREAS].forEach((name, index) => {
+  const chip = el('button', { type: 'button', className: 'chip', textContent: name });
+  chip.dataset.key = index - 1;
+  chip.addEventListener('click', () => { state.area = index - 1; render(); });
+  $('areas').append(chip);
+});
+$('search').addEventListener('input', (event) => { state.q = event.target.value; render(); });
+$('expand').addEventListener('click', () => {
+  const open = $('expand').textContent === 'Open all';
+  for (const node of $('list').querySelectorAll('details')) node.open = open;
+  $('expand').textContent = open ? 'Close all' : 'Open all';
+});
+$('zoom').addEventListener('click', () => $('zoom').close());
+render();
+</script>
+</body>
+</html>
