@@ -22,7 +22,7 @@ const FEATURES = [
 
   [2,'live','Studio dashboard','Followers, new enquiries and what to improve next.','Try it','Open Artists, then My studio.','09-studio'],
   [2,'live','Profiles and content','Manage several profiles, publish them, add videos and releases, block dates.','Try it','Open Artists, then Profiles & content.','10-profiles-content'],
-  [2,'setup','Upload photos and videos','The upload feature is built. It is switched off on the live site, where owners paste links instead.','Still needed','File storage set up for the live site.'],
+  [2,'live','Upload photos and videos','Owners upload profile and cover photos and performance videos from their own device.','Try it','Open Artists, then Profiles & content.'],
 
   [3,'live','Accounts and invite code','Sign up with an invite code, sign in, sign out.','Try it','Use Sign in at the top right.','08-sign-up'],
   [3,'setup','Password reset and email confirmation','Links are sent by email. Email is switched on for the live site.','Still needed','Confirm that a real email arrives in an inbox.'],
