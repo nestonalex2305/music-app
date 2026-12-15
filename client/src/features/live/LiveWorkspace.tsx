@@ -435,7 +435,7 @@ export default function LiveWorkspace({ onOpenDemo }: { onOpenDemo: () => void }
           <section className="sw-hero-card" aria-labelledby="sw-hero-title">
             <div className="sw-hero-disc" aria-hidden="true">♫</div>
             <p className="sw-kicker">Discover · Connect · Experience</p>
-            <h1 id="sw-hero-title">One platform. Every artist.<br />Every performance. <em>Every fan.</em></h1>
+            <h1 id="sw-hero-title">One platform. Every artist. Every performance. <em>Every fan.</em></h1>
             <p className="sw-muted">Discover extraordinary voices, find live performers and stay connected to the music you love.</p>
             <div className="sw-row">
               <button type="button" className="live-primary" onClick={() => go('artists', 'list')}>Explore artists</button>
