@@ -190,3 +190,32 @@
 /* Slim reminder bar */
 .live-alert.slim { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 5px 12px; font-size: 13px; }
 .live-alert.slim .live-quiet { padding: 0 4px; font-size: 18px; line-height: 1; }
+
+/* Home v3: tighter, so Explore Softwave shows without scrolling */
+.sw-hero-card { margin: 10px 0 0; padding: 14px 24px; border-radius: 18px; }
+.sw-hero-card h1 { margin: 4px 0; font-size: clamp(22px,2.6vw,30px); }
+.sw-hero-card p.sw-muted { margin: 0 0 8px; font-size: 13px; }
+.sw-hero-card .sw-row { margin-top: 8px; }
+.sw-hero-card .live-primary, .sw-hero-card .live-secondary { padding: 6px 15px; font-size: 13px; }
+.sw-hero-disc { width: 84px; height: 84px; font-size: 32px; border-width: 5px; right: 40px; }
+.sw-main section + section { margin-top: 12px; }
+.sw-section-head { margin-top: 12px; }
+.sw-main h2 { font-size: 16px; }
+.sw-hint { margin: 1px 0 0; font-size: 11px; }
+.sw-row { margin-top: 7px; gap: 7px; }
+.sw-row .sw-chip { padding: 3px 11px; font-size: 12px; }
+.sw-people.sw-cards { margin-top: 7px; gap: 9px; }
+.sw-cards .sw-round { height: 64px; margin-bottom: 5px; }
+.sw-cards .sw-person { padding-bottom: 6px; }
+.sw-cards .sw-person strong { font-size: 12px; }
+.sw-cards .sw-person small { font-size: 11px; line-height: 1.3; }
+.sw-genre { margin-top: 3px; font-size: 10px; }
+.sw-tile { grid-template-columns: 96px 1fr; margin-top: 7px; }
+.sw-tile .sw-tile-photo { min-height: 0; }
+.sw-tile .sw-pad { padding: 9px 12px; }
+.sw-tile h2 { margin: 4px 0 2px; font-size: 15px; }
+.sw-tile p { margin: 0 0 7px; font-size: 12px; line-height: 1.35; }
+.sw-tile .live-primary { padding: 4px 12px; font-size: 12px; }
+.sw-tile .sw-tag { font-size: 11px; padding: 1px 8px; }
+.sw-main p.sw-hint { margin: 0 0 2px; line-height: 1.3; }
+.sw-cards .sw-round { height: 80px; object-position: center 35%; }
